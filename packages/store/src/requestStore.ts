@@ -1,0 +1,142 @@
+import { create } from 'zustand';
+
+export interface ApiHeader {
+  id: string;
+  key: string;
+  value: string;
+  enabled: boolean;
+}
+
+export interface ApiParam {
+  id: string;
+  key: string;
+  value: string;
+  enabled: boolean;
+}
+
+export interface ApiRequest {
+  id: string;
+  method: string;
+  url: string;
+  headers: ApiHeader[];
+  params: ApiParam[];
+  body: string;
+  authType: 'none' | 'bearer' | 'basic';
+  bearerToken: string;
+  basicUser: string;
+  basicPass: string;
+  timestamp?: number;
+}
+
+export interface ApiResponse {
+  status: number;
+  statusText: string;
+  data: any;
+  headers: Record<string, string>;
+  timeMs: number;
+}
+
+interface RequestState {
+  activeRequest: ApiRequest;
+  activeResponse: ApiResponse | null;
+  
+  // Actions
+  setActiveRequest: (req: Partial<ApiRequest>) => void;
+  addHeader: () => void;
+  updateHeader: (id: string, updates: Partial<ApiHeader>) => void;
+  removeHeader: (id: string) => void;
+  
+  addParam: () => void;
+  updateParam: (id: string, updates: Partial<ApiParam>) => void;
+  removeParam: (id: string) => void;
+
+  setActiveResponse: (res: ApiResponse | null) => void;
+  resetRequest: (req?: ApiRequest) => void;
+}
+
+const createEmptyRequest = (): ApiRequest => ({
+  id: crypto.randomUUID(),
+  method: 'GET',
+  url: '',
+  headers: [
+    { id: crypto.randomUUID(), key: 'Accept', value: '*/*', enabled: true }
+  ],
+  params: [],
+  body: '',
+  authType: 'none',
+  bearerToken: '',
+  basicUser: '',
+  basicPass: ''
+});
+
+export const useRequestStore = create<RequestState>((set) => ({
+  activeRequest: createEmptyRequest(),
+  activeResponse: null,
+  
+  setActiveRequest: (req) => 
+    set((state) => ({ 
+      activeRequest: { ...state.activeRequest, ...req } 
+    })),
+    
+  addHeader: () =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        headers: [
+          ...state.activeRequest.headers,
+          { id: crypto.randomUUID(), key: '', value: '', enabled: true }
+        ]
+      }
+    })),
+    
+  updateHeader: (id, updates) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        headers: state.activeRequest.headers.map(h => 
+          h.id === id ? { ...h, ...updates } : h
+        )
+      }
+    })),
+    
+  removeHeader: (id) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        headers: state.activeRequest.headers.filter(h => h.id !== id)
+      }
+    })),
+
+  addParam: () =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        params: [
+          ...state.activeRequest.params,
+          { id: crypto.randomUUID(), key: '', value: '', enabled: true }
+        ]
+      }
+    })),
+    
+  updateParam: (id, updates) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        params: state.activeRequest.params.map(p => 
+          p.id === id ? { ...p, ...updates } : p
+        )
+      }
+    })),
+    
+  removeParam: (id) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        params: state.activeRequest.params.filter(p => p.id !== id)
+      }
+    })),
+    
+  setActiveResponse: (res) => set({ activeResponse: res }),
+  
+  resetRequest: (req) => set({ activeRequest: req || createEmptyRequest(), activeResponse: null })
+}));
