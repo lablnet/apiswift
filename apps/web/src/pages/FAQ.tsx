@@ -1,0 +1,21 @@
+export default function FAQ() {
+  const faqs = [
+    { q: "Is my data stored on a server?", a: "No. All your requests, history, and environments are stored locally in your browser using an embedded SQLite database." },
+    { q: "Is APISwift open source?", a: "Yes, APISwift is completely open source and free to use." },
+    { q: "Can I use it offline?", a: "Yes! Because it's a client-side application with local storage, you can test local APIs even without an internet connection." }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-16">
+      <h1 className="text-4xl font-bold mb-12 text-center">Frequently Asked Questions</h1>
+      <div className="space-y-6">
+        {faqs.map((faq, i) => (
+          <div key={i} className="glass-panel p-6">
+            <h3 className="text-xl font-medium mb-3 text-primary-300">{faq.q}</h3>
+            <p className="text-textMuted">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

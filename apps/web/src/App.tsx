@@ -1,0 +1,62 @@
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import ApiTester from './pages/ApiTester';
+import Landing from './pages/Landing';
+import About from './pages/About';
+import FAQ from './pages/FAQ';
+
+function Navigation() {
+  const location = useLocation();
+  const navItems = [
+    { name: 'Home', path: '/' },
+    { name: 'API Tester', path: '/tester' },
+    { name: 'About', path: '/about' },
+    { name: 'FAQ', path: '/faq' },
+  ];
+
+  return (
+    <nav className="border-b border-border bg-surface/50 backdrop-blur-sm sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center">
+            <Link to="/" className="text-xl font-bold text-primary-400">APISwift</Link>
+          </div>
+          <div className="flex space-x-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  location.pathname === item.path
+                    ? 'bg-primary-500/10 text-primary-400'
+                    : 'text-textMuted hover:bg-surface hover:text-text'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <div className="min-h-screen flex flex-col">
+        <Navigation />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/tester" element={<ApiTester />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/faq" element={<FAQ />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
+  );
+}
+
+export default App;

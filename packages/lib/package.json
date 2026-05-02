@@ -1,0 +1,16 @@
+{
+  "name": "@apiswift/lib",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@apiswift/store": "workspace:*",
+    "axios": "^1.6.8",
+    "sql.js": "^1.10.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2",
+    "@types/sql.js": "^1.4.9"
+  }
+}
