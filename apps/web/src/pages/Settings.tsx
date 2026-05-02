@@ -20,7 +20,7 @@ export default function Settings() {
   const { isDark, toggleTheme } = useThemeStore();
   const { setHistory } = useHistoryStore();
   const { setProjects } = useProjectStore();
-  const { timeout, autoSave, updateTimeout, setAutoSave } = useSettingsStore();
+  const { timeout, autoSave, showNavigation, updateTimeout, setAutoSave, setShowNavigation } = useSettingsStore();
   
   const [activeTab, setActiveTab] = useState<Tab>('general');
   const [saved, setSaved] = useState(false);
@@ -143,6 +143,22 @@ export default function Settings() {
                     checked={autoSave} 
                     onChange={(e) => {
                       setAutoSave(e.target.checked);
+                      showSaveIndicator();
+                    }}
+                    className="w-5 h-5 rounded border-border text-primary-500 focus:ring-primary-500 accent-primary-500 cursor-pointer" 
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-xl bg-background/50 border border-border">
+                  <div>
+                    <h3 className="text-sm font-bold text-text">Show Top Navigation Bar</h3>
+                    <p className="text-[11px] text-textMuted mt-1">Show or hide the main application header</p>
+                  </div>
+                  <input 
+                    type="checkbox" 
+                    checked={showNavigation} 
+                    onChange={(e) => {
+                      setShowNavigation(e.target.checked);
                       showSaveIndicator();
                     }}
                     className="w-5 h-5 rounded border-border text-primary-500 focus:ring-primary-500 accent-primary-500 cursor-pointer" 

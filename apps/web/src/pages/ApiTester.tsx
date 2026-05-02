@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useHistoryStore, useProjectStore } from '@apiswift/store';
+import { useHistoryStore, useProjectStore, useSettingsStore } from '@apiswift/store';
 import { initDb, getHistory, getProjects, getProjectRequests } from '@apiswift/lib';
 import { 
   Sidebar, 
@@ -10,11 +10,12 @@ import {
   ResponsePanel, 
   CodeSnippets 
 } from '@apiswift/ui';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Maximize2, Minimize2 } from 'lucide-react';
 
 export default function ApiTester() {
   const { setHistory } = useHistoryStore();
   const { setProjects, activeProjectId, setActiveProjectRequests } = useProjectStore();
+  const { showNavigation, setShowNavigation } = useSettingsStore();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -35,7 +36,16 @@ export default function ApiTester() {
   }, [activeProjectId, setActiveProjectRequests]);
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-background relative overflow-hidden flex-col md:flex-row">
+    <div className={`flex bg-background relative overflow-hidden flex-col md:flex-row ${showNavigation ? 'h-screen md:h-[calc(100vh-4rem)]' : 'h-screen'}`}>
+      {/* Navigation Toggle (Zen Mode) */}
+      <button 
+        onClick={() => setShowNavigation(!showNavigation)}
+        className="hidden md:flex fixed top-4 right-4 z-[60] p-2 rounded-lg bg-surface/50 border border-border text-textMuted hover:text-text hover:bg-surface transition-all backdrop-blur-md shadow-lg"
+        title={showNavigation ? "Hide Navigation" : "Show Navigation"}
+      >
+        {showNavigation ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+      </button>
+
       {/* Mobile Sidebar Toggle */}
       <button 
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
