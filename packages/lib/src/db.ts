@@ -35,6 +35,41 @@ const saveDb = () => {
   localStorage.setItem('apiswift_db_v3', base64);
 };
 
+// Types shared with store
+export type Method = string;
+export type HeaderType = 'form' | 'raw';
+export type BodyType = 'json' | 'form' | 'text' | 'graphql' | 'none';
+export type AuthType = 'none' | 'bearer' | 'basic';
+
+export interface ApiRequest {
+  id: string;
+  method: Method;
+  url: string;
+  headers: any[];
+  headerType: HeaderType;
+  rawHeaders?: string;
+  params: any[];
+  body: string;
+  bodyType: BodyType;
+  formBody?: any[];
+  authType: AuthType;
+  bearerToken: string;
+  basicUser: string;
+  basicPass: string;
+  timestamp?: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  created_at: number;
+}
+
+export interface SavedRequest extends ApiRequest {
+  project_id: string;
+  name: string;
+}
+
 // Initialize the database
 export const initDb = async (): Promise<void> => {
   if (db) return;
@@ -45,19 +80,15 @@ export const initDb = async (): Promise<void> => {
     }
     return;
   }
-
+  
   isInitializing = true;
 
   try {
-    // Vite-native asset loading approach
-    // We import the wasm as a URL to ensure Vite serves it with the right MIME type
     const config = {
       locateFile: () => sqlWasmUrl
     };
-
-    // Some versions of sql.js need to be accessed via .default when imported in ESM
+    
     const initFunc = typeof initSqlJs === 'function' ? initSqlJs : (initSqlJs as any).default;
-
     SQL = await initFunc(config);
 
     if (!SQL) throw new Error('SQL.js failed to initialize');
@@ -67,7 +98,6 @@ export const initDb = async (): Promise<void> => {
       try {
         const uInt8Array = base64ToUint8(savedData);
         db = new SQL.Database(uInt8Array);
-        // Ensure schema is up to date (Phase 4: Headers Raw mode)
         updateSchema();
       } catch (e) {
         try {
@@ -75,7 +105,6 @@ export const initDb = async (): Promise<void> => {
           db = new SQL.Database(uInt8Array);
           updateSchema();
         } catch (e2) {
-          console.error('Failed to load DB, creating fresh one');
           db = new SQL.Database();
           createTables();
         }
@@ -94,11 +123,10 @@ export const initDb = async (): Promise<void> => {
 
 const updateSchema = () => {
   if (!db) return;
-  // Add columns if they don't exist
-  try { db.run('ALTER TABLE history ADD COLUMN headerType TEXT DEFAULT "form"'); } catch (e) { }
-  try { db.run('ALTER TABLE history ADD COLUMN rawHeaders TEXT'); } catch (e) { }
-  try { db.run('ALTER TABLE saved_requests ADD COLUMN headerType TEXT DEFAULT "form"'); } catch (e) { }
-  try { db.run('ALTER TABLE saved_requests ADD COLUMN rawHeaders TEXT'); } catch (e) { }
+  try { db.run('ALTER TABLE history ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
+  try { db.run('ALTER TABLE history ADD COLUMN rawHeaders TEXT'); } catch(e) {}
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN rawHeaders TEXT'); } catch(e) {}
   saveDb();
 };
 
@@ -153,9 +181,9 @@ const createTables = () => {
   saveDb();
 };
 
-export const saveRequestToHistory = async (req: any): Promise<void> => {
+export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
   if (!db) await initDb();
-
+  
   const headersStr = JSON.stringify(req.headers || []);
   const paramsStr = JSON.stringify(req.params || []);
   const formBodyStr = JSON.stringify(req.formBody || []);
@@ -168,7 +196,7 @@ export const saveRequestToHistory = async (req: any): Promise<void> => {
   saveDb();
 };
 
-export const getHistory = async (): Promise<any[]> => {
+export const getHistory = async (): Promise<ApiRequest[]> => {
   if (!db) await initDb();
 
   const res = db!.exec('SELECT * FROM history ORDER BY timestamp DESC LIMIT 50');
@@ -179,45 +207,19 @@ export const getHistory = async (): Promise<any[]> => {
     method: row[1],
     url: row[2],
     headers: JSON.parse(row[3] || '[]'),
-    headerType: row[4] || 'form',
+    headerType: row[4] as HeaderType,
     rawHeaders: row[5] || '',
     params: JSON.parse(row[6] || '[]'),
     body: row[7] || '',
-    bodyType: row[8] || 'json',
+    bodyType: row[8] as BodyType,
     formBody: JSON.parse(row[9] || '[]'),
-    authType: row[10] || 'none',
+    authType: row[10] as AuthType,
     bearerToken: row[11] || '',
     basicUser: row[12] || '',
     basicPass: row[13] || '',
     timestamp: row[14]
   }));
 };
-
-export interface Project {
-  id: string;
-  name: string;
-  created_at: number;
-}
-
-export interface SavedRequest {
-  id: string;
-  project_id: string;
-  name: string;
-  method: string;
-  url: string;
-  headers: any[];
-  headerType: string;
-  rawHeaders: string;
-  params: any[];
-  body: string;
-  bodyType: string;
-  formBody: any[];
-  authType: string;
-  bearerToken: string;
-  basicUser: string;
-  basicPass: string;
-  timestamp: number;
-}
 
 export const createProject = async (id: string, name: string): Promise<void> => {
   if (!db) await initDb();
@@ -268,13 +270,13 @@ export const getProjectRequests = async (projectId: string): Promise<SavedReques
     method: row[3] as any,
     url: row[4] as string,
     headers: JSON.parse((row[5] as string) || '[]'),
-    headerType: (row[6] as any) || 'form',
+    headerType: (row[6] as HeaderType) || 'form',
     rawHeaders: (row[7] as string) || '',
     params: JSON.parse((row[8] as string) || '[]'),
     body: row[9] as string,
-    bodyType: (row[10] as any) || 'json',
+    bodyType: (row[10] as BodyType) || 'json',
     formBody: JSON.parse((row[11] as string) || '[]'),
-    authType: row[12] as any,
+    authType: (row[12] as AuthType) || 'none',
     bearerToken: row[13] as string,
     basicUser: row[14] as string,
     basicPass: row[15] as string,
