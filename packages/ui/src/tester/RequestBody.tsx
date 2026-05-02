@@ -2,6 +2,7 @@ import { useRequestStore } from '@apiswift/store';
 import { Plus, Trash2, HelpCircle, FileJson } from 'lucide-react';
 import { Input } from '../components/Input';
 import { Textarea } from '../components/Textarea';
+import { Button } from '../components/Button';
 
 export function RequestBody() {
   const { 
@@ -77,13 +78,14 @@ export function RequestBody() {
         ) : activeRequest.bodyType === 'form' ? (
           <div className="space-y-4 h-full flex flex-col">
             <div className="flex items-center gap-3">
-              <button 
+              <Button 
+                variant="primary"
+                size="sm"
                 onClick={addFormParam}
-                className="flex items-center gap-1.5 text-[10px] font-bold bg-primary-500/10 text-primary-500 px-3 py-1.5 rounded-md hover:bg-primary-500/20 transition-all border border-primary-500/20 uppercase tracking-widest"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Parameter
-              </button>
+              </Button>
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface/50 border border-border">
                 <input type="checkbox" checked readOnly className="w-3.5 h-3.5 accent-primary-500" />
                 <span className="text-[10px] text-textMuted font-mono">application/x-www-form-urlencoded</span>
@@ -99,24 +101,40 @@ export function RequestBody() {
                     onChange={(e) => updateFormParam(param.id, { enabled: e.target.checked })}
                     className="w-4 h-4 rounded border-border text-primary-500 focus:ring-primary-500 bg-surface accent-primary-500 cursor-pointer"
                   />
-                  <div className="flex-1 grid grid-cols-2 gap-2">
-                    <Input
-                      value={param.key}
-                      onChange={(e) => updateFormParam(param.id, { key: e.target.value })}
-                      placeholder="Key"
-                    />
-                    <Input
-                      value={param.value}
-                      onChange={(e) => updateFormParam(param.id, { value: e.target.value })}
-                      placeholder="Value"
-                    />
+                  <div className="flex-1 grid grid-cols-12 gap-2">
+                    <div className="col-span-4">
+                      <Input
+                        value={param.key}
+                        onChange={(e) => updateFormParam(param.id, { key: e.target.value })}
+                        placeholder="Key"
+                      />
+                    </div>
+                    <div className="col-span-5 relative">
+                      <Input
+                        value={param.value}
+                        onChange={(e) => updateFormParam(param.id, { value: e.target.value })}
+                        placeholder="Value"
+                      />
+                    </div>
+                    <div className="col-span-3">
+                      <select
+                        value={param.type}
+                        onChange={(e) => updateFormParam(param.id, { type: e.target.value as any })}
+                        className="w-full bg-surface border border-border text-[10px] font-bold py-2 px-2 rounded-md text-textSecondary focus:outline-none hover:border-borderSecondary transition-colors uppercase tracking-wider cursor-pointer h-full"
+                      >
+                        <option value="text">Text</option>
+                        <option value="file">File</option>
+                      </select>
+                    </div>
                   </div>
-                  <button
+                  <Button
+                    variant="danger"
+                    size="icon"
                     onClick={() => removeFormParam(param.id)}
-                    className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                    className="opacity-0 group-hover:opacity-100"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
                 </div>
               ))}
               {(activeRequest.formBody || []).length === 0 && (
