@@ -13,10 +13,32 @@ export const executeRequest = async (request: ApiRequest): Promise<ApiResponse> 
     }
   });
 
+  // Handle Authentication
+  if (request.authType === 'bearer' && request.bearerToken) {
+    headers['Authorization'] = `Bearer ${request.bearerToken}`;
+  } else if (request.authType === 'basic' && (request.basicUser || request.basicPass)) {
+    const encoded = btoa(`${request.basicUser}:${request.basicPass}`);
+    headers['Authorization'] = `Basic ${encoded}`;
+  }
+
+  // Construct URL with Params
+  let finalUrl = request.url;
+  try {
+    const urlObj = new URL(finalUrl.startsWith('http') ? finalUrl : `http://${finalUrl}`);
+    request.params.forEach(p => {
+      if (p.enabled && p.key) {
+        urlObj.searchParams.append(p.key, p.value);
+      }
+    });
+    finalUrl = urlObj.toString();
+  } catch (e) {
+    // If URL is completely invalid, we just pass the original string
+  }
+
   try {
     const response: AxiosResponse = await axios({
       method: request.method,
-      url: request.url,
+      url: finalUrl,
       headers,
       data: request.method !== 'GET' ? request.body : undefined,
       validateStatus: () => true, // resolve all statuses to show in UI
