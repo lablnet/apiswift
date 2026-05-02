@@ -6,6 +6,7 @@ import ApiTester from './pages/ApiTester';
 import Landing from './pages/Landing';
 import About from './pages/About';
 import FAQ from './pages/FAQ';
+import Settings from './pages/Settings';
 
 function Navigation() {
   const location = useLocation();
@@ -78,6 +79,7 @@ function App() {
             <Route path="/tester" element={<ApiTester />} />
             <Route path="/about" element={<About />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/settings" element={<Settings />} />
           </Routes>
         </main>
       </div>

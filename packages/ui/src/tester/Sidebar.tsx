@@ -1,4 +1,5 @@
 import { useProjectManager, useImportExport } from '@apiswift/hooks';
+import { useNavigate } from 'react-router-dom';
 import {
   Trash2,
   History,
@@ -24,6 +25,7 @@ export function Sidebar() {
   } = useProjectManager();
 
   const { handleExport, handleImport } = useImportExport();
+  const navigate = useNavigate();
 
   return (
     <div className="w-72 border-r border-border bg-surface/30 flex flex-col h-full overflow-hidden select-none">
@@ -177,7 +179,10 @@ export function Sidebar() {
       </div>
 
       <div className="p-4 border-t border-border bg-background flex items-center justify-between">
-        <button className="p-2 text-textMuted hover:text-text hover:bg-surface rounded-lg transition-all">
+        <button 
+          onClick={() => navigate('/settings')}
+          className="p-2 text-textMuted hover:text-text hover:bg-surface rounded-lg transition-all"
+        >
           <Settings className="w-4 h-4" />
         </button>
         <span className="text-[10px] font-bold text-textMuted uppercase tracking-widest">v1.0.0</span>
