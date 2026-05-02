@@ -14,6 +14,10 @@ export interface ApiParam {
   enabled: boolean;
 }
 
+export interface ApiFormParam extends ApiParam {
+  type: 'text' | 'file';
+}
+
 export interface ApiAssertion {
   id: string;
   source: 'status' | 'time' | 'body';
@@ -30,7 +34,7 @@ export interface ApiRequest {
   params: ApiParam[];
   body: string;
   bodyType: 'json' | 'form' | 'text' | 'graphql' | 'none';
-  formBody?: ApiParam[]; // Reusing ApiParam interface as it's the same structure
+  formBody?: ApiFormParam[];
   authType: 'none' | 'bearer' | 'basic';
   bearerToken: string;
   basicUser: string;
@@ -66,7 +70,7 @@ interface RequestState {
 
   // Form Body Actions
   addFormParam: () => void;
-  updateFormParam: (id: string, updates: Partial<ApiParam>) => void;
+  updateFormParam: (id: string, updates: Partial<ApiFormParam>) => void;
   removeFormParam: (id: string) => void;
 }
 
@@ -161,7 +165,7 @@ export const useRequestStore = create<RequestState>((set) => ({
         ...state.activeRequest,
         formBody: [
           ...(state.activeRequest.formBody || []),
-          { id: crypto.randomUUID(), key: '', value: '', enabled: true }
+          { id: crypto.randomUUID(), key: '', value: '', enabled: true, type: 'text' }
         ]
       }
     })),
