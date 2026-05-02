@@ -6,13 +6,13 @@ export default function FAQ() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-16">
-      <h1 className="text-4xl font-bold mb-12 text-center">Frequently Asked Questions</h1>
-      <div className="space-y-6">
+    <div className="max-w-4xl mx-auto px-4 py-8 md:py-16">
+      <h1 className="text-3xl md:text-4xl font-bold mb-8 md:mb-12 text-center text-text">Frequently Asked Questions</h1>
+      <div className="space-y-4 md:space-y-6">
         {faqs.map((faq, i) => (
           <div key={i} className="glass-panel p-6">
-            <h3 className="text-xl font-medium mb-3 text-primary-300">{faq.q}</h3>
-            <p className="text-textMuted">{faq.a}</p>
+            <h3 className="text-lg md:text-xl font-bold mb-3 text-primary-300">{faq.q}</h3>
+            <p className="text-sm md:text-base text-textMuted leading-relaxed">{faq.a}</p>
           </div>
         ))}
       </div>
