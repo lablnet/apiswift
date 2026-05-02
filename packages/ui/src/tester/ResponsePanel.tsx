@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
 import { ResponseAssertions } from './ResponseAssertions';
 
