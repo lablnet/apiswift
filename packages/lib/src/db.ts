@@ -145,28 +145,34 @@ export const saveRequestToProject = async (req: SavedRequest): Promise<void> => 
 
 export const getProjectRequests = async (project_id: string): Promise<SavedRequest[]> => {
   if (!db) await initDb();
-  const res = db!.exec('SELECT * FROM saved_requests WHERE project_id = ? ORDER BY updated_at DESC', [project_id]);
-  if (res.length === 0) return [];
-  return res[0].values.map((row: any[]) => ({
-    id: row[0],
-    project_id: row[1],
-    name: row[2],
-    method: row[3],
-    url: row[4],
-    headers: JSON.parse(row[5] || '[]'),
-    params: JSON.parse(row[6] || '[]'),
-    body: row[7],
-    authType: row[8],
-    bearerToken: row[9],
-    basicUser: row[10],
-    basicPass: row[11],
-    timestamp: row[12]
-  }));
+  const stmt = db!.prepare('SELECT * FROM saved_requests WHERE project_id = ? ORDER BY updated_at DESC');
+  stmt.bind([project_id]);
+  const results: SavedRequest[] = [];
+  while (stmt.step()) {
+    const row = stmt.get();
+    results.push({
+      id: row[0] as string,
+      project_id: row[1] as string,
+      name: row[2] as string,
+      method: row[3] as any,
+      url: row[4] as string,
+      headers: JSON.parse((row[5] as string) || '[]'),
+      params: JSON.parse((row[6] as string) || '[]'),
+      body: row[7] as string,
+      authType: row[8] as any,
+      bearerToken: row[9] as string,
+      basicUser: row[10] as string,
+      basicPass: row[11] as string,
+      timestamp: row[12] as number
+    });
+  }
+  stmt.free();
+  return results;
 };
 
 export const deleteProject = async (id: string): Promise<void> => {
   if (!db) await initDb();
-  db!.exec('DELETE FROM projects WHERE id = ?', [id]);
-  db!.exec('DELETE FROM saved_requests WHERE project_id = ?', [id]);
+  db!.run('DELETE FROM projects WHERE id = ?', [id]);
+  db!.run('DELETE FROM saved_requests WHERE project_id = ?', [id]);
   saveDb();
 };
