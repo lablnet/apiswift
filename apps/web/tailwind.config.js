@@ -22,11 +22,11 @@ export default {
           900: '#0c4a6e',
           950: '#082f49',
         },
-        background: 'var(--color-bg)',
-        surface: 'var(--color-surface)',
-        border: 'var(--color-border)',
-        text: 'var(--color-text)',
-        textMuted: 'var(--color-text-muted)'
+        background: 'rgb(var(--color-bg) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        text: 'rgb(var(--color-text) / <alpha-value>)',
+        textMuted: 'rgb(var(--color-text-muted) / <alpha-value>)'
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
