@@ -34,22 +34,22 @@ export default function ApiTester() {
     <div className="flex h-[calc(100vh-4rem)] bg-background relative overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden h-full">
-        {/* Top bar */}
         <RequestPanel />
-        
-        {/* Middle collapsible params */}
         <RequestParams />
-
-        {/* Bottom split view: Request Details and Response */}
-        <div className="flex-1 overflow-hidden flex flex-col relative">
-          {/* Editor Split View (Headers | Body) */}
-          <div className="flex flex-1 min-h-[30vh] border-b border-border relative overflow-hidden">
-             <RequestHeaders />
-             <RequestBody />
+        
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex flex-1 border-b border-border min-h-0">
+            <div className="flex-1 border-r border-border overflow-hidden flex flex-col">
+              <RequestHeaders />
+            </div>
+            <div className="flex-1 overflow-hidden flex flex-col">
+              <RequestBody />
+            </div>
           </div>
           
-          {/* Response Panel */}
-          <ResponsePanel />
+          <div className="h-[35%] bg-surface/10 overflow-hidden flex flex-col">
+            <ResponsePanel />
+          </div>
         </div>
       </div>
       <CodeSnippets />

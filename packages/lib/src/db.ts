@@ -13,8 +13,8 @@ export const initDb = async (): Promise<void> => {
     locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
   });
 
-  // Use v2 key to force a fresh schema for Phase 2
-  const savedData = localStorage.getItem('apiswift_db_v2');
+  // Use v3 key to force a fresh schema for Phase 3 (new body types)
+  const savedData = localStorage.getItem('apiswift_db_v3');
   if (savedData) {
     const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
     db = new SQL.Database(uInt8Array);
@@ -28,6 +28,8 @@ export const initDb = async (): Promise<void> => {
         headers TEXT,
         params TEXT,
         body TEXT,
+        bodyType TEXT,
+        formBody TEXT,
         authType TEXT,
         bearerToken TEXT,
         basicUser TEXT,
@@ -50,6 +52,8 @@ export const initDb = async (): Promise<void> => {
         headers TEXT,
         params TEXT,
         body TEXT,
+        bodyType TEXT,
+        formBody TEXT,
         authType TEXT,
         bearerToken TEXT,
         basicUser TEXT,
@@ -66,7 +70,7 @@ const saveDb = () => {
   if (!db) return;
   const data = db.export();
   const arr = Array.from(data);
-  localStorage.setItem('apiswift_db_v2', arr.join(','));
+  localStorage.setItem('apiswift_db_v3', arr.join(','));
 };
 
 export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
@@ -75,10 +79,11 @@ export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
   const timestamp = Date.now();
   const headersStr = JSON.stringify(req.headers || []);
   const paramsStr = JSON.stringify(req.params || []);
+  const formBodyStr = JSON.stringify(req.formBody || []);
 
   db!.run(
-    'INSERT OR REPLACE INTO history (id, method, url, headers, params, body, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.id, req.method, req.url, headersStr, paramsStr, req.body, req.authType, req.bearerToken, req.basicUser, req.basicPass, timestamp]
+    'INSERT OR REPLACE INTO history (id, method, url, headers, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [req.id, req.method, req.url, headersStr, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, timestamp]
   );
   saveDb();
 };
@@ -96,11 +101,13 @@ export const getHistory = async (): Promise<ApiRequest[]> => {
     headers: JSON.parse(row[3] || '[]'),
     params: JSON.parse(row[4] || '[]'),
     body: row[5],
-    authType: row[6],
-    bearerToken: row[7],
-    basicUser: row[8],
-    basicPass: row[9],
-    timestamp: row[10]
+    bodyType: row[6] || 'json',
+    formBody: JSON.parse(row[7] || '[]'),
+    authType: row[8],
+    bearerToken: row[9],
+    basicUser: row[10],
+    basicPass: row[11],
+    timestamp: row[12]
   }));
 };
 
@@ -136,9 +143,11 @@ export const saveRequestToProject = async (req: SavedRequest): Promise<void> => 
   if (!db) await initDb();
   const headersStr = JSON.stringify(req.headers || []);
   const paramsStr = JSON.stringify(req.params || []);
+  const formBodyStr = JSON.stringify(req.formBody || []);
+
   db!.run(
-    'INSERT OR REPLACE INTO saved_requests (id, project_id, name, method, url, headers, params, body, authType, bearerToken, basicUser, basicPass, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.id, req.project_id, req.name, req.method, req.url, headersStr, paramsStr, req.body, req.authType, req.bearerToken, req.basicUser, req.basicPass, Date.now()]
+    'INSERT OR REPLACE INTO saved_requests (id, project_id, name, method, url, headers, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [req.id, req.project_id, req.name, req.method, req.url, headersStr, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, Date.now()]
   );
   saveDb();
 };
@@ -159,11 +168,13 @@ export const getProjectRequests = async (project_id: string): Promise<SavedReque
       headers: JSON.parse((row[5] as string) || '[]'),
       params: JSON.parse((row[6] as string) || '[]'),
       body: row[7] as string,
-      authType: row[8] as any,
-      bearerToken: row[9] as string,
-      basicUser: row[10] as string,
-      basicPass: row[11] as string,
-      timestamp: row[12] as number
+      bodyType: (row[8] as any) || 'json',
+      formBody: JSON.parse((row[9] as string) || '[]'),
+      authType: row[10] as any,
+      bearerToken: row[11] as string,
+      basicUser: row[12] as string,
+      basicPass: row[13] as string,
+      timestamp: row[14] as number
     });
   }
   stmt.free();
