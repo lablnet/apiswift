@@ -15,11 +15,22 @@ export const executeRequest = async (request: ApiRequest, env: Environment | nul
 
   // Prepare headers
   const headers: Record<string, string> = {};
-  request.headers.forEach((h: any) => {
-    if (h.enabled && h.key) {
-      headers[replaceVariables(h.key, env)] = replaceVariables(h.value, env);
-    }
-  });
+  
+  if (request.headerType === 'raw' && request.rawHeaders) {
+    const lines = request.rawHeaders.split('\n');
+    lines.forEach(line => {
+      const [key, ...valueParts] = line.split(':');
+      if (key && valueParts.length > 0) {
+        headers[key.trim()] = valueParts.join(':').trim();
+      }
+    });
+  } else {
+    request.headers.forEach((h: any) => {
+      if (h.enabled && h.key) {
+        headers[replaceVariables(h.key, env)] = replaceVariables(h.value, env);
+      }
+    });
+  }
 
   // Handle Authentication
   if (request.authType === 'bearer' && parsedBearer) {
