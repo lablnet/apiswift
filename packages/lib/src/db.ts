@@ -8,11 +8,11 @@ let SQL: SqlJsStatic | null = null;
 // Initialize the database
 export const initDb = async (): Promise<void> => {
   if (db) return;
-  
+
   SQL = await initSqlJs({
     locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
   });
-  
+
   // Use v2 key to force a fresh schema for Phase 2
   const savedData = localStorage.getItem('apiswift_db_v2');
   if (savedData) {
@@ -71,11 +71,11 @@ const saveDb = () => {
 
 export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
   if (!db) await initDb();
-  
+
   const timestamp = Date.now();
   const headersStr = JSON.stringify(req.headers || []);
   const paramsStr = JSON.stringify(req.params || []);
-  
+
   db!.run(
     'INSERT OR REPLACE INTO history (id, method, url, headers, params, body, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [req.id, req.method, req.url, headersStr, paramsStr, req.body, req.authType, req.bearerToken, req.basicUser, req.basicPass, timestamp]
@@ -85,10 +85,10 @@ export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
 
 export const getHistory = async (): Promise<ApiRequest[]> => {
   if (!db) await initDb();
-  
+
   const res = db!.exec('SELECT * FROM history ORDER BY timestamp DESC');
   if (res.length === 0) return [];
-  
+
   return res[0].values.map((row: any[]) => ({
     id: row[0],
     method: row[1],
@@ -164,3 +164,9 @@ export const getProjectRequests = async (project_id: string): Promise<SavedReque
   }));
 };
 
+export const deleteProject = async (id: string): Promise<void> => {
+  if (!db) await initDb();
+  db!.exec('DELETE FROM projects WHERE id = ?', [id]);
+  db!.exec('DELETE FROM saved_requests WHERE project_id = ?', [id]);
+  saveDb();
+};
