@@ -5,6 +5,27 @@ import type { ApiRequest } from '@apiswift/store';
 let db: Database | null = null;
 let SQL: SqlJsStatic | null = null;
 
+// Helper to convert Uint8Array to Base64
+const uint8ToBase64 = (arr: Uint8Array): string => {
+  let binary = '';
+  const len = arr.byteLength;
+  for (let i = 0; i < len; i++) {
+    binary += String.fromCharCode(arr[i]);
+  }
+  return btoa(binary);
+};
+
+// Helper to convert Base64 to Uint8Array
+const base64ToUint8 = (base64: string): Uint8Array => {
+  const binary = atob(base64);
+  const len = binary.length;
+  const arr = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = binary.charCodeAt(i);
+  }
+  return arr;
+};
+
 // Initialize the database
 export const initDb = async (): Promise<void> => {
   if (db) return;
@@ -13,64 +34,83 @@ export const initDb = async (): Promise<void> => {
     locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
   });
 
-  // Use v3 key to force a fresh schema for Phase 3 (new body types)
+  // Use v3 key for fresh schema
   const savedData = localStorage.getItem('apiswift_db_v3');
   if (savedData) {
-    const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
-    db = new SQL.Database(uInt8Array);
+    try {
+      // Try to parse as Base64 first (new format)
+      const uInt8Array = base64ToUint8(savedData);
+      db = new SQL.Database(uInt8Array);
+    } catch (e) {
+      // Fallback for old comma-separated format
+      try {
+        const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
+        db = new SQL.Database(uInt8Array);
+        // Migrated to Base64 on next save
+      } catch (e2) {
+        console.error('Failed to load DB, creating fresh one');
+        db = new SQL.Database();
+        createTables();
+      }
+    }
   } else {
     db = new SQL.Database();
-    db.run(`
-      CREATE TABLE history (
-        id TEXT PRIMARY KEY,
-        method TEXT,
-        url TEXT,
-        headers TEXT,
-        params TEXT,
-        body TEXT,
-        bodyType TEXT,
-        formBody TEXT,
-        authType TEXT,
-        bearerToken TEXT,
-        basicUser TEXT,
-        basicPass TEXT,
-        timestamp INTEGER
-      );
-      
-      CREATE TABLE projects (
-        id TEXT PRIMARY KEY,
-        name TEXT,
-        created_at INTEGER
-      );
-      
-      CREATE TABLE saved_requests (
-        id TEXT PRIMARY KEY,
-        project_id TEXT,
-        name TEXT,
-        method TEXT,
-        url TEXT,
-        headers TEXT,
-        params TEXT,
-        body TEXT,
-        bodyType TEXT,
-        formBody TEXT,
-        authType TEXT,
-        bearerToken TEXT,
-        basicUser TEXT,
-        basicPass TEXT,
-        updated_at INTEGER,
-        FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
-      );
-    `);
-    saveDb();
+    createTables();
   }
+};
+
+const createTables = () => {
+  if (!db) return;
+  db.run(`
+    CREATE TABLE IF NOT EXISTS history (
+      id TEXT PRIMARY KEY,
+      method TEXT,
+      url TEXT,
+      headers TEXT,
+      params TEXT,
+      body TEXT,
+      bodyType TEXT,
+      formBody TEXT,
+      authType TEXT,
+      bearerToken TEXT,
+      basicUser TEXT,
+      basicPass TEXT,
+      timestamp INTEGER
+    );
+    
+    CREATE TABLE IF NOT EXISTS projects (
+      id TEXT PRIMARY KEY,
+      name TEXT,
+      created_at INTEGER
+    );
+    
+    CREATE TABLE IF NOT EXISTS saved_requests (
+      id TEXT PRIMARY KEY,
+      project_id TEXT,
+      name TEXT,
+      method TEXT,
+      url TEXT,
+      headers TEXT,
+      params TEXT,
+      body TEXT,
+      bodyType TEXT,
+      formBody TEXT,
+      authType TEXT,
+      bearerToken TEXT,
+      basicUser TEXT,
+      basicPass TEXT,
+      updated_at INTEGER,
+      FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+    );
+  `);
+  saveDb();
 };
 
 const saveDb = () => {
   if (!db) return;
   const data = db.export();
-  const arr = Array.from(data);
-  localStorage.setItem('apiswift_db_v3', arr.join(','));
+  const base64 = uint8ToBase64(data);
+  localStorage.setItem('apiswift_db_v3', base64);
 };
 
 export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
@@ -91,7 +131,7 @@ export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
 export const getHistory = async (): Promise<ApiRequest[]> => {
   if (!db) await initDb();
 
-  const res = db!.exec('SELECT * FROM history ORDER BY timestamp DESC');
+  const res = db!.exec('SELECT * FROM history ORDER BY timestamp DESC LIMIT 50');
   if (res.length === 0) return [];
 
   return res[0].values.map((row: any[]) => ({
