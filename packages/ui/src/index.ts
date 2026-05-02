@@ -1,4 +1,6 @@
 export * from './components/Autocomplete';
+export * from './components/Input';
+export * from './components/Textarea';
 export * from './tester/Sidebar';
 export * from './tester/RequestPanel';
 export * from './tester/RequestParams';

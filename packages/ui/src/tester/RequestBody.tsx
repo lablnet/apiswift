@@ -1,56 +1,139 @@
-import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
+import { Plus, Trash2, HelpCircle } from 'lucide-react';
+import { Input } from '../components/Input';
+import { Textarea } from '../components/Textarea';
 
 export function RequestBody() {
-  const { activeRequest, setActiveRequest } = useRequestStore();
-  const [format, setFormat] = useState('JSON');
+  const { 
+    activeRequest, 
+    setActiveRequest, 
+    addFormParam, 
+    updateFormParam, 
+    removeFormParam 
+  } = useRequestStore();
+
+  const methodsWithBody = ['POST', 'PUT', 'PATCH'];
+  const hasBody = methodsWithBody.includes(activeRequest.method);
+
+  if (!hasBody) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-background p-8 text-center">
+        <div className="bg-surface p-4 rounded-full mb-4">
+          <HelpCircle className="w-8 h-8 text-textMuted/30" />
+        </div>
+        <h3 className="text-sm font-medium text-textSecondary mb-1">No Body for {activeRequest.method}</h3>
+        <p className="text-xs text-textMuted max-w-[200px]">
+          This HTTP method typically does not include a request body.
+        </p>
+      </div>
+    );
+  }
+
+  const handleTypeChange = (type: any) => {
+    setActiveRequest({ bodyType: type });
+  };
 
   return (
     <div className="flex-1 flex flex-col bg-background min-h-[300px]">
       <div className="flex border-b border-border items-center px-4 py-1.5 justify-between">
-        <span className="text-xs font-bold text-textMuted uppercase tracking-wider">Body</span>
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-bold text-textMuted uppercase tracking-wider">Body</span>
+          <HelpCircle className="w-3.5 h-3.5 text-textMuted/50 cursor-help" />
+        </div>
         <select
-          value={format}
-          onChange={e => setFormat(e.target.value)}
-          className="bg-surface border border-border text-xs py-1 px-2 rounded font-medium text-textMuted focus:outline-none"
+          value={activeRequest.bodyType}
+          onChange={e => handleTypeChange(e.target.value)}
+          className="bg-surface border border-border text-xs py-1 px-2 rounded font-medium text-textMuted focus:outline-none hover:border-borderSecondary transition-colors"
         >
-          <option>JSON</option>
-          <option>Text</option>
-          <option>GraphQL</option>
+          <option value="json">JSON</option>
+          <option value="form">Form</option>
+          <option value="text">Text</option>
+          <option value="graphql">GraphQL</option>
         </select>
       </div>
 
-      <div className="flex-1 p-4 relative">
-        {format === 'GraphQL' ? (
+      <div className="flex-1 p-4 overflow-auto">
+        {activeRequest.bodyType === 'graphql' ? (
           <div className="flex flex-col h-full gap-4">
             <div className="flex-1 flex flex-col">
-              <label className="text-xs font-semibold text-textMuted mb-1">Query</label>
-              <textarea 
+              <label className="text-xs font-semibold text-textMuted mb-1 ml-1">Query</label>
+              <Textarea 
                 value={activeRequest.body}
                 onChange={(e) => setActiveRequest({ body: e.target.value })}
-                className="flex-1 bg-surface border border-border rounded p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono resize-none w-full"
                 placeholder="query { ... }"
                 spellCheck="false"
               />
             </div>
-            {/* Minimal Variables UI for GraphQL, assuming user puts a JSON string for variables */}
             <div className="h-1/3 flex flex-col">
-              <label className="text-xs font-semibold text-textMuted mb-1">GraphQL Variables (JSON)</label>
-              <textarea 
-                className="flex-1 bg-surface border border-border rounded p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono resize-none w-full"
+              <label className="text-xs font-semibold text-textMuted mb-1 ml-1">GraphQL Variables (JSON)</label>
+              <Textarea 
                 placeholder='{"id": 1}'
                 spellCheck="false"
               />
             </div>
           </div>
+        ) : activeRequest.bodyType === 'form' ? (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 mb-4">
+              <button 
+                onClick={addFormParam}
+                className="flex items-center gap-1.5 text-xs font-medium bg-primary-500/10 text-primary-500 px-3 py-1.5 rounded-full hover:bg-primary-500/20 transition-all border border-primary-500/20"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add form parameter
+              </button>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border">
+                <input type="checkbox" checked readOnly className="w-3.5 h-3.5 accent-primary-500" />
+                <span className="text-[10px] text-textMuted font-mono">application/x-www-form-urlencoded</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {(activeRequest.formBody || []).map((param) => (
+                <div key={param.id} className="flex items-center gap-2 group animate-in fade-in slide-in-from-left-2 duration-200">
+                  <input
+                    type="checkbox"
+                    checked={param.enabled}
+                    onChange={(e) => updateFormParam(param.id, { enabled: e.target.checked })}
+                    className="w-4 h-4 rounded border-border text-primary-500 focus:ring-primary-500 bg-surface accent-primary-500"
+                  />
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    <Input
+                      value={param.key}
+                      onChange={(e) => updateFormParam(param.id, { key: e.target.value })}
+                      placeholder="Key"
+                    />
+                    <Input
+                      value={param.value}
+                      onChange={(e) => updateFormParam(param.id, { value: e.target.value })}
+                      placeholder="Value"
+                    />
+                  </div>
+                  <button
+                    onClick={() => removeFormParam(param.id)}
+                    className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+              {(activeRequest.formBody || []).length === 0 && (
+                <div className="py-8 text-center border-2 border-dashed border-border rounded-xl">
+                  <p className="text-xs text-textMuted">No form parameters added yet.</p>
+                </div>
+              )}
+            </div>
+          </div>
         ) : (
-          <textarea 
-            value={activeRequest.body}
-            onChange={(e) => setActiveRequest({ body: e.target.value })}
-            className="absolute inset-4 bg-surface border border-border rounded p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono resize-none"
-            placeholder={format === 'JSON' ? '{\n  "key": "value"\n}' : 'Enter raw body text...'}
-            spellCheck="false"
-          />
+          <div className="h-full">
+            <Textarea 
+              value={activeRequest.body}
+              onChange={(e) => setActiveRequest({ body: e.target.value })}
+              className="h-full min-h-[250px]"
+              placeholder={activeRequest.bodyType === 'json' ? '{\n  "key": "value"\n}' : 'Enter raw body text...'}
+              spellCheck="false"
+            />
+          </div>
         )}
       </div>
     </div>

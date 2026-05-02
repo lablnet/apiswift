@@ -29,6 +29,8 @@ export interface ApiRequest {
   headers: ApiHeader[];
   params: ApiParam[];
   body: string;
+  bodyType: 'json' | 'form' | 'text' | 'graphql' | 'none';
+  formBody?: ApiParam[]; // Reusing ApiParam interface as it's the same structure
   authType: 'none' | 'bearer' | 'basic';
   bearerToken: string;
   basicUser: string;
@@ -61,6 +63,11 @@ interface RequestState {
 
   setActiveResponse: (res: ApiResponse | null) => void;
   resetRequest: (req?: ApiRequest) => void;
+
+  // Form Body Actions
+  addFormParam: () => void;
+  updateFormParam: (id: string, updates: Partial<ApiParam>) => void;
+  removeFormParam: (id: string) => void;
 }
 
 const createEmptyRequest = (): ApiRequest => ({
@@ -72,6 +79,8 @@ const createEmptyRequest = (): ApiRequest => ({
   ],
   params: [],
   body: '',
+  bodyType: 'json',
+  formBody: [],
   authType: 'none',
   bearerToken: '',
   basicUser: '',
@@ -143,6 +152,35 @@ export const useRequestStore = create<RequestState>((set) => ({
       activeRequest: {
         ...state.activeRequest,
         params: state.activeRequest.params.filter(p => p.id !== id)
+      }
+    })),
+
+  addFormParam: () =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        formBody: [
+          ...(state.activeRequest.formBody || []),
+          { id: crypto.randomUUID(), key: '', value: '', enabled: true }
+        ]
+      }
+    })),
+    
+  updateFormParam: (id, updates) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        formBody: (state.activeRequest.formBody || []).map(p => 
+          p.id === id ? { ...p, ...updates } : p
+        )
+      }
+    })),
+    
+  removeFormParam: (id) =>
+    set((state) => ({
+      activeRequest: {
+        ...state.activeRequest,
+        formBody: (state.activeRequest.formBody || []).filter(p => p.id !== id)
       }
     })),
     

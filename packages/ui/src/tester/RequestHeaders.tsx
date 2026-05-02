@@ -1,142 +1,154 @@
 import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
-import { Plus, Trash2 } from 'lucide-react';
+import { COMMON_HEADER_VALUES } from '@apiswift/lib';
+import { Plus, Trash2, Shield, Settings2 } from 'lucide-react';
 import { Autocomplete } from '../components/Autocomplete';
-import { COMMON_HEADERS, COMMON_HEADER_VALUES } from '@apiswift/lib';
+import { Input } from '../components/Input';
 
 export function RequestHeaders() {
-  const { activeRequest, setActiveRequest } = useRequestStore();
+  const {
+    activeRequest,
+    setActiveRequest,
+    addHeader,
+    updateHeader,
+    removeHeader
+  } = useRequestStore();
   const [tab, setTab] = useState<'HEADERS' | 'AUTH'>('HEADERS');
 
-  const headers = activeRequest.headers || [];
-
-  const handleAddHeader = () => {
-    setActiveRequest({
-      headers: [...headers, { id: crypto.randomUUID(), key: '', value: '', enabled: true }]
-    });
-  };
-
-  const handleUpdateHeader = (id: string, key: string, value: string, enabled: boolean) => {
-    setActiveRequest({
-      headers: headers.map(h => h.id === id ? { ...h, key, value, enabled } : h)
-    });
-  };
-
-  const handleRemoveHeader = (id: string) => {
-    setActiveRequest({
-      headers: headers.filter(h => h.id !== id)
-    });
-  };
-
   return (
-    <div className="flex-1 flex flex-col border-r border-border bg-background min-h-[300px]">
-      <div className="flex border-b border-border">
-        <button 
+    <div className="flex-1 flex flex-col bg-background min-h-[300px]">
+      <div className="flex border-b border-border bg-surface/30">
+        <button
           onClick={() => setTab('HEADERS')}
-          className={`flex-1 py-2 text-xs font-bold transition-colors uppercase tracking-wider ${tab === 'HEADERS' ? 'border-b-2 border-primary-500 text-primary-500' : 'border-transparent text-textMuted hover:text-text'}`}
+          className={`flex items-center gap-2 px-6 py-2.5 text-xs font-bold transition-all uppercase tracking-wider border-b-2 ${tab === 'HEADERS'
+              ? 'border-primary-500 text-primary-500 bg-primary-500/5'
+              : 'border-transparent text-textMuted hover:text-text hover:bg-surface'
+            }`}
         >
+          <Settings2 className="w-3.5 h-3.5" />
           Headers
         </button>
-        <button 
+        <button
           onClick={() => setTab('AUTH')}
-          className={`flex-1 py-2 text-xs font-bold transition-colors uppercase tracking-wider ${tab === 'AUTH' ? 'border-b-2 border-primary-500 text-primary-500' : 'border-transparent text-textMuted hover:text-text'}`}
+          className={`flex items-center gap-2 px-6 py-2.5 text-xs font-bold transition-all uppercase tracking-wider border-b-2 ${tab === 'AUTH'
+              ? 'border-primary-500 text-primary-500 bg-primary-500/5'
+              : 'border-transparent text-textMuted hover:text-text hover:bg-surface'
+            }`}
         >
+          <Shield className="w-3.5 h-3.5" />
           Auth
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto">
         {tab === 'HEADERS' && (
-          <div className="space-y-2">
-            {headers.map(header => (
-              <div key={header.id} className="flex gap-2 items-center">
-                <input 
-                  type="checkbox" 
-                  checked={header.enabled}
-                  onChange={e => handleUpdateHeader(header.id, header.key, header.value, e.target.checked)}
-                  className="rounded border-border text-primary-500 focus:ring-primary-500"
-                />
-                <Autocomplete
-                  value={header.key}
-                  onChange={val => handleUpdateHeader(header.id, val, header.value, header.enabled)}
-                  options={COMMON_HEADERS}
-                  placeholder="Header"
-                  className="w-1/2"
-                />
-                <Autocomplete
-                  value={header.value}
-                  onChange={val => handleUpdateHeader(header.id, header.key, val, header.enabled)}
-                  options={COMMON_HEADER_VALUES[header.key] || []}
-                  placeholder="Value"
-                  className="w-1/2"
-                />
-                <button 
-                  onClick={() => handleRemoveHeader(header.id)}
-                  className="p-1.5 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded transition-colors"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
-            <button 
-              onClick={handleAddHeader}
-              className="text-primary-500 hover:text-primary-400 text-sm font-medium mt-2 flex items-center gap-1"
-            >
-              <Plus size={16} /> Add Header
-            </button>
+          <div className="p-4 space-y-3">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-[10px] font-bold text-textMuted uppercase tracking-widest">Request Headers</span>
+              <button
+                onClick={addHeader}
+                className="flex items-center gap-1 text-[10px] font-bold text-primary-500 hover:text-primary-400 transition-colors uppercase tracking-widest"
+              >
+                <Plus className="w-3 h-3" />
+                Add Header
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {activeRequest.headers.map((header) => (
+                <div key={header.id} className="flex items-center gap-2 group animate-in fade-in slide-in-from-left-1 duration-200">
+                  <input
+                    type="checkbox"
+                    checked={header.enabled}
+                    onChange={(e) => updateHeader(header.id, { enabled: e.target.checked })}
+                    className="w-4 h-4 rounded border-border text-primary-500 focus:ring-primary-500 bg-surface accent-primary-500 cursor-pointer"
+                  />
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    <Autocomplete
+                      value={header.key}
+                      onChange={(val) => updateHeader(header.id, { key: val })}
+                      options={Object.keys(COMMON_HEADER_VALUES)}
+                      placeholder="Header"
+                    />
+                    <Input
+                      value={header.value}
+                      onChange={(e) => updateHeader(header.id, { value: e.target.value })}
+                      placeholder="Value"
+                    />
+                  </div>
+                  <button
+                    onClick={() => removeHeader(header.id)}
+                    className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+              {activeRequest.headers.length === 0 && (
+                <div className="py-12 text-center border-2 border-dashed border-border rounded-xl">
+                  <p className="text-xs text-textMuted">No headers defined for this request.</p>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         {tab === 'AUTH' && (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-textMuted mb-2">Auth Type</label>
+          <div className="p-6 space-y-6 animate-in fade-in duration-300">
+            <div className="max-w-md">
+              <label className="block text-[10px] font-bold text-textMuted uppercase tracking-widest mb-2 ml-1">Authentication Type</label>
               <select
                 value={activeRequest.authType || 'none'}
                 onChange={e => setActiveRequest({ authType: e.target.value as any })}
-                className="bg-surface border border-border text-sm p-2 rounded w-full max-w-xs"
+                className="w-full bg-surface border border-border text-sm p-3 rounded-lg focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all cursor-pointer hover:border-borderSecondary"
               >
-                <option value="none">No Auth</option>
+                <option value="none">No Authentication</option>
                 <option value="bearer">Bearer Token</option>
                 <option value="basic">Basic Auth</option>
               </select>
             </div>
 
             {activeRequest.authType === 'bearer' && (
-              <div className="max-w-md">
-                <label className="block text-sm font-medium text-textMuted mb-1">Token</label>
-                <input 
-                  type="text" 
+              <div className="max-w-md animate-in slide-in-from-top-2 duration-300">
+                <Input
+                  label="Bearer Token"
+                  type="text"
                   value={activeRequest.bearerToken || ''}
                   onChange={e => setActiveRequest({ bearerToken: e.target.value })}
-                  placeholder="Enter Bearer Token" 
-                  className="w-full bg-surface border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono"
+                  placeholder="Paste your token here..."
+                  className="font-mono"
                 />
+                <p className="mt-2 text-[10px] text-textMuted italic ml-1">
+                  Sent as: Authorization: Bearer &lt;token&gt;
+                </p>
               </div>
             )}
 
             {activeRequest.authType === 'basic' && (
-              <div className="max-w-md space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-textMuted mb-1">Username</label>
-                  <input 
-                    type="text" 
-                    value={activeRequest.basicUser || ''}
-                    onChange={e => setActiveRequest({ basicUser: e.target.value })}
-                    placeholder="Username" 
-                    className="w-full bg-surface border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-textMuted mb-1">Password</label>
-                  <input 
-                    type="password" 
-                    value={activeRequest.basicPass || ''}
-                    onChange={e => setActiveRequest({ basicPass: e.target.value })}
-                    placeholder="Password" 
-                    className="w-full bg-surface border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 font-mono"
-                  />
-                </div>
+              <div className="max-w-md space-y-4 animate-in slide-in-from-top-2 duration-300">
+                <Input
+                  label="Username"
+                  type="text"
+                  value={activeRequest.basicUser || ''}
+                  onChange={e => setActiveRequest({ basicUser: e.target.value })}
+                  placeholder="Username"
+                />
+                <Input
+                  label="Password"
+                  type="password"
+                  value={activeRequest.basicPass || ''}
+                  onChange={e => setActiveRequest({ basicPass: e.target.value })}
+                  placeholder="Password"
+                />
+                <p className="mt-2 text-[10px] text-textMuted italic ml-1">
+                  Sent as: Authorization: Basic &lt;base64&gt;
+                </p>
+              </div>
+            )}
+
+            {activeRequest.authType === 'none' && (
+              <div className="py-12 text-center border-2 border-dashed border-border rounded-xl">
+                <p className="text-xs text-textMuted">This request will be sent without any authentication headers.</p>
               </div>
             )}
           </div>

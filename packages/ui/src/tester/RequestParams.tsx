@@ -1,85 +1,61 @@
-import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
-import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, HelpCircle } from 'lucide-react';
+import { Input } from '../components/Input';
 
 export function RequestParams() {
-  const { activeRequest, setActiveRequest } = useRequestStore();
-  const [expanded, setExpanded] = useState(true);
-
-  const params = activeRequest.params || [];
-
-  const handleAddParam = () => {
-    setActiveRequest({
-      params: [...params, { id: crypto.randomUUID(), key: '', value: '', enabled: true }]
-    });
-  };
-
-  const handleUpdateParam = (id: string, key: string, value: string, enabled: boolean) => {
-    setActiveRequest({
-      params: params.map(p => p.id === id ? { ...p, key, value, enabled } : p)
-    });
-  };
-
-  const handleRemoveParam = (id: string) => {
-    setActiveRequest({
-      params: params.filter(p => p.id !== id)
-    });
-  };
+  const { activeRequest, addParam, updateParam, removeParam } = useRequestStore();
 
   return (
-    <div className="border-b border-border bg-background">
-      <button 
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-2 p-2 text-xs font-bold text-textMuted hover:bg-surface/50 transition-colors uppercase tracking-wider"
-      >
-        {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        Query Parameters
-      </button>
-      
-      {expanded && (
-        <div className="p-4 space-y-2 max-h-48 overflow-y-auto">
-          {params.length === 0 ? (
-            <p className="text-sm text-textMuted italic">No query parameters</p>
-          ) : (
-            params.map(param => (
-              <div key={param.id} className="flex gap-2 items-center">
-                <input 
-                  type="checkbox" 
-                  checked={param.enabled}
-                  onChange={e => handleUpdateParam(param.id, param.key, param.value, e.target.checked)}
-                  className="rounded border-border text-primary-500 focus:ring-primary-500"
-                />
-                <input 
-                  type="text" 
-                  placeholder="Key" 
-                  value={param.key}
-                  onChange={e => handleUpdateParam(param.id, e.target.value, param.value, param.enabled)}
-                  className="flex-1 bg-surface border border-border rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500"
-                />
-                <input 
-                  type="text" 
-                  placeholder="Value" 
-                  value={param.value}
-                  onChange={e => handleUpdateParam(param.id, param.key, e.target.value, param.enabled)}
-                  className="flex-1 bg-surface border border-border rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500"
-                />
-                <button 
-                  onClick={() => handleRemoveParam(param.id)}
-                  className="p-1.5 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded transition-colors"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))
-          )}
-          <button 
-            onClick={handleAddParam}
-            className="text-primary-500 hover:text-primary-400 text-sm font-medium mt-2 flex items-center gap-1"
-          >
-            <Plus size={16} /> Add Param
-          </button>
+    <div className="flex-1 flex flex-col bg-background min-h-[300px]">
+      <div className="flex border-b border-border items-center px-4 py-1.5 justify-between">
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-bold text-textMuted uppercase tracking-wider">Query Params</span>
+          <HelpCircle className="w-3.5 h-3.5 text-textMuted/50 cursor-help" />
         </div>
-      )}
+        <button 
+          onClick={addParam}
+          className="p-1 hover:bg-surface rounded text-primary-500 transition-colors"
+          title="Add Parameter"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="flex-1 p-4 overflow-auto space-y-2">
+        {(activeRequest.params || []).map((param) => (
+          <div key={param.id} className="flex items-center gap-2 group animate-in fade-in slide-in-from-left-1 duration-200">
+            <input
+              type="checkbox"
+              checked={param.enabled}
+              onChange={(e) => updateParam(param.id, { enabled: e.target.checked })}
+              className="w-4 h-4 rounded border-border text-primary-500 focus:ring-primary-500 bg-surface accent-primary-500 cursor-pointer"
+            />
+            <div className="flex-1 grid grid-cols-2 gap-2">
+              <Input
+                value={param.key}
+                onChange={(e) => updateParam(param.id, { key: e.target.value })}
+                placeholder="Key"
+              />
+              <Input
+                value={param.value}
+                onChange={(e) => updateParam(param.id, { value: e.target.value })}
+                placeholder="Value"
+              />
+            </div>
+            <button
+              onClick={() => removeParam(param.id)}
+              className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))}
+        {(activeRequest.params || []).length === 0 && (
+          <div className="py-12 text-center border-2 border-dashed border-border rounded-xl">
+            <p className="text-xs text-textMuted">No query parameters defined. They will be appended to the URL as ?key=value.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
