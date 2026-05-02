@@ -1,5 +1,16 @@
 import { create } from 'zustand';
-import type { Project, SavedRequest } from '@apiswift/lib';
+import type { ApiRequest } from './requestStore';
+
+export interface Project {
+  id: string;
+  name: string;
+  created_at: number;
+}
+
+export interface SavedRequest extends ApiRequest {
+  project_id: string;
+  name: string;
+}
 
 interface ProjectState {
   projects: Project[];
