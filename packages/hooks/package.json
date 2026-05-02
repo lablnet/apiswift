@@ -5,11 +5,14 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
-    "@apiswift/store": "workspace:*",
     "@apiswift/lib": "workspace:*",
+    "@apiswift/store": "workspace:*",
+    "lucide-react": "^1.14.0",
     "react": "^18.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.2.2"
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
   }
 }
