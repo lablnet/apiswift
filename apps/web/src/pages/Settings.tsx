@@ -60,12 +60,12 @@ export default function Settings() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Navigation Sidebar */}
-        <div className="space-y-1">
+        <div className="lg:col-span-1 space-y-1 overflow-x-auto flex lg:flex-col pb-2 lg:pb-0 gap-2 lg:gap-1 no-scrollbar">
           <button 
             onClick={() => setActiveTab('general')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all border ${
+            className={`flex-1 lg:flex-none shrink-0 flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all border ${
               activeTab === 'general' 
               ? 'bg-primary-500/10 text-primary-500 border-primary-500/20' 
               : 'text-textMuted hover:bg-surface hover:text-text border-transparent'
@@ -76,7 +76,7 @@ export default function Settings() {
           </button>
           <button 
             onClick={() => setActiveTab('appearance')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all border ${
+            className={`flex-1 lg:flex-none shrink-0 flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all border ${
               activeTab === 'appearance' 
               ? 'bg-primary-500/10 text-primary-500 border-primary-500/20' 
               : 'text-textMuted hover:bg-surface hover:text-text border-transparent'
@@ -87,7 +87,7 @@ export default function Settings() {
           </button>
           <button 
             onClick={() => setActiveTab('security')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all border ${
+            className={`flex-1 lg:flex-none shrink-0 flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all border ${
               activeTab === 'security' 
               ? 'bg-primary-500/10 text-primary-500 border-primary-500/20' 
               : 'text-textMuted hover:bg-surface hover:text-text border-transparent'
@@ -98,19 +98,19 @@ export default function Settings() {
           </button>
           <button 
             onClick={() => setActiveTab('data')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all border ${
+            className={`flex-1 lg:flex-none shrink-0 flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-xs md:text-sm transition-all border ${
               activeTab === 'data' 
               ? 'bg-primary-500/10 text-primary-500 border-primary-500/20' 
               : 'text-textMuted hover:bg-surface hover:text-text border-transparent'
             }`}
           >
             <Database className="w-4 h-4" />
-            Data & Privacy
+            Data
           </button>
         </div>
 
         {/* Settings Content */}
-        <div className="md:col-span-2 space-y-8 min-h-[500px]">
+        <div className="lg:col-span-3 space-y-8 min-h-[500px]">
           {activeTab === 'general' && (
             <section className="bg-surface/30 border border-border rounded-2xl overflow-hidden backdrop-blur-sm animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="px-6 py-4 border-b border-border bg-surface/50">
