@@ -10,12 +10,11 @@ export const initDb = async (): Promise<void> => {
   if (db) return;
   
   SQL = await initSqlJs({
-    // Load from CDN for simplicity in Vite without custom public file copies
     locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
   });
   
-  // Try to load existing db from localStorage
-  const savedData = localStorage.getItem('apiswift_db');
+  // Use v2 key to force a fresh schema for Phase 2
+  const savedData = localStorage.getItem('apiswift_db_v2');
   if (savedData) {
     const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
     db = new SQL.Database(uInt8Array);
@@ -31,6 +30,24 @@ export const initDb = async (): Promise<void> => {
         body TEXT,
         timestamp INTEGER
       );
+      
+      CREATE TABLE projects (
+        id TEXT PRIMARY KEY,
+        name TEXT,
+        created_at INTEGER
+      );
+      
+      CREATE TABLE saved_requests (
+        id TEXT PRIMARY KEY,
+        project_id TEXT,
+        name TEXT,
+        method TEXT,
+        url TEXT,
+        headers TEXT,
+        body TEXT,
+        updated_at INTEGER,
+        FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+      );
     `);
     saveDb();
   }
@@ -40,7 +57,7 @@ const saveDb = () => {
   if (!db) return;
   const data = db.export();
   const arr = Array.from(data);
-  localStorage.setItem('apiswift_db', arr.join(','));
+  localStorage.setItem('apiswift_db_v2', arr.join(','));
 };
 
 export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
@@ -71,3 +88,58 @@ export const getHistory = async (): Promise<ApiRequest[]> => {
     timestamp: row[5]
   }));
 };
+
+export interface Project {
+  id: string;
+  name: string;
+  created_at: number;
+}
+
+export interface SavedRequest extends ApiRequest {
+  project_id: string;
+  name: string;
+}
+
+export const createProject = async (id: string, name: string): Promise<void> => {
+  if (!db) await initDb();
+  db!.run('INSERT INTO projects (id, name, created_at) VALUES (?, ?, ?)', [id, name, Date.now()]);
+  saveDb();
+};
+
+export const getProjects = async (): Promise<Project[]> => {
+  if (!db) await initDb();
+  const res = db!.exec('SELECT * FROM projects ORDER BY created_at DESC');
+  if (res.length === 0) return [];
+  return res[0].values.map((row: any[]) => ({
+    id: row[0],
+    name: row[1],
+    created_at: row[2]
+  }));
+};
+
+export const saveRequestToProject = async (req: SavedRequest): Promise<void> => {
+  if (!db) await initDb();
+  const headersStr = JSON.stringify(req.headers);
+  db!.run(
+    'INSERT OR REPLACE INTO saved_requests (id, project_id, name, method, url, headers, body, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [req.id, req.project_id, req.name, req.method, req.url, headersStr, req.body, Date.now()]
+  );
+  saveDb();
+};
+
+export const getProjectRequests = async (project_id: string): Promise<SavedRequest[]> => {
+  if (!db) await initDb();
+  const res = db!.exec('SELECT * FROM saved_requests WHERE project_id = ? ORDER BY updated_at DESC', [project_id]);
+  if (res.length === 0) return [];
+  return res[0].values.map((row: any[]) => ({
+    id: row[0],
+    project_id: row[1],
+    name: row[2],
+    method: row[3],
+    url: row[4],
+    headers: JSON.parse(row[5]),
+    body: row[6],
+    timestamp: row[7]
+  }));
+};
+
