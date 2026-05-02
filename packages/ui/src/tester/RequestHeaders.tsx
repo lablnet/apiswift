@@ -4,6 +4,7 @@ import { COMMON_HEADER_VALUES } from '@apiswift/lib';
 import { Plus, Trash2, Shield, Settings2 } from 'lucide-react';
 import { Autocomplete } from '../components/Autocomplete';
 import { Input } from '../components/Input';
+import { Button } from '../components/Button';
 import { cn } from '../lib/utils';
 
 export function RequestHeaders() {
@@ -50,13 +51,14 @@ export function RequestHeaders() {
           <div className="p-4 space-y-4">
             <div className="flex justify-between items-center h-8">
               <span className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Request Headers</span>
-              <button
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={addHeader}
-                className="flex items-center gap-1.5 text-[10px] font-bold text-primary-500 hover:text-primary-400 transition-all uppercase tracking-widest bg-primary-500/5 hover:bg-primary-500/10 px-2 py-1 rounded border border-primary-500/10"
               >
                 <Plus className="w-3 h-3" />
                 Add Header
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2">
@@ -81,12 +83,14 @@ export function RequestHeaders() {
                       placeholder="Value"
                     />
                   </div>
-                  <button
+                  <Button
+                    variant="danger"
+                    size="icon"
                     onClick={() => removeHeader(header.id)}
-                    className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                    className="opacity-0 group-hover:opacity-100"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               ))}
               {activeRequest.headers.length === 0 && (

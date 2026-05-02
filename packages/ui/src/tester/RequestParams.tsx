@@ -1,6 +1,7 @@
 import { useRequestStore } from '@apiswift/store';
 import { Plus, Trash2, HelpCircle, ListFilter } from 'lucide-react';
 import { Input } from '../components/Input';
+import { Button } from '../components/Button';
 
 export function RequestParams() {
   const { activeRequest, addParam, updateParam, removeParam } = useRequestStore();
@@ -13,13 +14,14 @@ export function RequestParams() {
           <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider">Query Params</span>
           <HelpCircle className="w-3.5 h-3.5 text-textMuted/40 cursor-help" />
         </div>
-        <button 
+        <Button 
+          variant="primary"
+          size="sm"
           onClick={addParam}
-          className="flex items-center gap-1.5 text-[10px] font-bold text-primary-500 hover:text-primary-400 transition-all uppercase tracking-widest bg-primary-500/5 hover:bg-primary-500/10 px-2 py-1 rounded border border-primary-500/10"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Param
-        </button>
+        </Button>
       </div>
 
       <div className="max-h-[30vh] overflow-y-auto p-4 space-y-2 min-h-[80px]">
@@ -43,12 +45,14 @@ export function RequestParams() {
                 placeholder="Value"
               />
             </div>
-            <button
+            <Button
+              variant="danger"
+              size="icon"
               onClick={() => removeParam(param.id)}
-              className="p-2 text-textMuted hover:text-red-500 hover:bg-red-500/10 rounded-md transition-all opacity-0 group-hover:opacity-100"
+              className="opacity-0 group-hover:opacity-100"
             >
               <Trash2 className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ))}
         {(activeRequest.params || []).length === 0 && (

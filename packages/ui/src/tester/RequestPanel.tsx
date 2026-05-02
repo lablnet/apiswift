@@ -1,6 +1,7 @@
 import { useTesterLogic } from '@apiswift/hooks';
 import { Send, Globe, ChevronDown } from 'lucide-react';
 import { Input } from '../components/Input';
+import { Button } from '../components/Button';
 
 export function RequestPanel() {
   const {
@@ -63,21 +64,16 @@ export function RequestPanel() {
             />
           </div>
 
-          <button 
+          <Button 
             onClick={handleSend}
-            disabled={loading}
-            className="bg-primary-600 hover:bg-primary-500 text-white px-8 py-2.5 rounded-lg font-bold flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100 shadow-lg shadow-primary-500/20"
+            loading={loading}
+            className="px-8"
           >
-            {loading ? (
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-            <span>{loading ? 'Sending' : 'Send'}</span>
-          </button>
+            <Send className="w-4 h-4" />
+            <span>Send</span>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
-
