@@ -11,21 +11,25 @@ export function useTesterLogic() {
   const activeEnv = environments.find(e => e.id === activeEnvironmentId) || null;
 
   const handleSend = async () => {
+    if (!activeRequest.url) return;
+    
     setLoading(true);
     setActiveResponse(null);
     
-    const reqToSave = { ...activeRequest, timestamp: Date.now(), id: crypto.randomUUID() };
-    
     try {
-      const response = await executeRequest(activeRequest, activeEnv);
-      setActiveResponse(response);
-      
+      // Save to history before execution so it's recorded even if network fails
+      const reqToSave = { ...activeRequest, timestamp: Date.now(), id: crypto.randomUUID() };
       await saveRequestToHistory(reqToSave);
       
+      // Update history list in store
       const newHistory = await getHistory();
       setHistory(newHistory);
+
+      // Execute
+      const response = await executeRequest(activeRequest, activeEnv);
+      setActiveResponse(response);
     } catch (error) {
-      console.error(error);
+      console.error('Request failed:', error);
     } finally {
       setLoading(false);
     }

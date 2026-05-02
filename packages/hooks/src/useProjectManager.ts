@@ -53,15 +53,19 @@ export function useProjectManager() {
 
   const handleLoadRequest = (req: any) => {
     setActiveRequest({
-      url: req.url,
-      method: req.method,
-      headers: req.headers,
-      body: req.body,
+      id: req.id,
+      url: req.url || '',
+      method: req.method || 'GET',
+      headers: req.headers || [],
       params: req.params || [],
+      body: req.body || '',
+      bodyType: req.bodyType || 'json',
+      formBody: req.formBody || [],
       authType: req.authType || 'none',
       bearerToken: req.bearerToken || '',
       basicUser: req.basicUser || '',
-      basicPass: req.basicPass || ''
+      basicPass: req.basicPass || '',
+      assertions: req.assertions || []
     });
   };
 
