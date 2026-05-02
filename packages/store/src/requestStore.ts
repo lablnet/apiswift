@@ -14,6 +14,14 @@ export interface ApiParam {
   enabled: boolean;
 }
 
+export interface ApiAssertion {
+  id: string;
+  source: 'status' | 'time' | 'body';
+  property?: string;
+  operator: 'equals' | 'not_equals' | 'contains' | 'less_than' | 'greater_than';
+  value: string;
+}
+
 export interface ApiRequest {
   id: string;
   method: string;
@@ -25,6 +33,7 @@ export interface ApiRequest {
   bearerToken: string;
   basicUser: string;
   basicPass: string;
+  assertions?: ApiAssertion[];
   timestamp?: number;
 }
 
@@ -66,7 +75,8 @@ const createEmptyRequest = (): ApiRequest => ({
   authType: 'none',
   bearerToken: '',
   basicUser: '',
-  basicPass: ''
+  basicPass: '',
+  assertions: []
 });
 
 export const useRequestStore = create<RequestState>((set) => ({
