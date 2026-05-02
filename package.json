@@ -10,6 +10,8 @@
     "clean": "pnpm -r run clean"
   },
   "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "typescript": "^5.2.2"
   }
 }

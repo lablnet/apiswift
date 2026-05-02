@@ -7,10 +7,11 @@
   "dependencies": {
     "@apiswift/store": "workspace:*",
     "axios": "^1.6.8",
+    "lucide-react": "^1.14.0",
     "sql.js": "^1.10.2"
   },
   "devDependencies": {
-    "typescript": "^5.2.2",
-    "@types/sql.js": "^1.4.9"
+    "@types/sql.js": "^1.4.9",
+    "typescript": "^5.2.2"
   }
 }

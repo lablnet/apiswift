@@ -10,10 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@apiswift/hooks": "workspace:*",
     "@apiswift/lib": "workspace:*",
     "@apiswift/store": "workspace:*",
     "@apiswift/ui": "workspace:*",
-    "lucide-react": "^0.378.0",
+    "lucide-react": "^1.14.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^6.22.3"
