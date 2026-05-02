@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
-import { Autocomplete } from '../ui/Autocomplete';
+import { Autocomplete } from '../components/Autocomplete';
 import { COMMON_HEADERS } from '@apiswift/lib';
 
 export function RequestTabs() {

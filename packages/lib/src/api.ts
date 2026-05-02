@@ -1,33 +1,41 @@
 import axios from 'axios';
 import type { AxiosResponse, AxiosError } from 'axios';
-import type { ApiRequest, ApiResponse } from '@apiswift/store';
+import type { ApiRequest, ApiResponse, Environment } from '@apiswift/store';
+import { replaceVariables } from '@apiswift/store';
 
-export const executeRequest = async (request: ApiRequest): Promise<ApiResponse> => {
+export const executeRequest = async (request: ApiRequest, env: Environment | null = null): Promise<ApiResponse> => {
   const startTime = performance.now();
   
+  // Replace variables in core fields
+  const parsedUrl = replaceVariables(request.url, env);
+  const parsedBody = typeof request.body === 'string' ? replaceVariables(request.body, env) : request.body;
+  const parsedBearer = replaceVariables(request.bearerToken, env);
+  const parsedUser = replaceVariables(request.basicUser, env);
+  const parsedPass = replaceVariables(request.basicPass, env);
+
   // Prepare headers
   const headers: Record<string, string> = {};
   request.headers.forEach((h: any) => {
     if (h.enabled && h.key) {
-      headers[h.key] = h.value;
+      headers[replaceVariables(h.key, env)] = replaceVariables(h.value, env);
     }
   });
 
   // Handle Authentication
-  if (request.authType === 'bearer' && request.bearerToken) {
-    headers['Authorization'] = `Bearer ${request.bearerToken}`;
-  } else if (request.authType === 'basic' && (request.basicUser || request.basicPass)) {
-    const encoded = btoa(`${request.basicUser}:${request.basicPass}`);
+  if (request.authType === 'bearer' && parsedBearer) {
+    headers['Authorization'] = `Bearer ${parsedBearer}`;
+  } else if (request.authType === 'basic' && (parsedUser || parsedPass)) {
+    const encoded = btoa(`${parsedUser}:${parsedPass}`);
     headers['Authorization'] = `Basic ${encoded}`;
   }
 
   // Construct URL with Params
-  let finalUrl = request.url;
+  let finalUrl = parsedUrl;
   try {
     const urlObj = new URL(finalUrl.startsWith('http') ? finalUrl : `http://${finalUrl}`);
     request.params.forEach(p => {
       if (p.enabled && p.key) {
-        urlObj.searchParams.append(p.key, p.value);
+        urlObj.searchParams.append(replaceVariables(p.key, env), replaceVariables(p.value, env));
       }
     });
     finalUrl = urlObj.toString();
@@ -40,7 +48,7 @@ export const executeRequest = async (request: ApiRequest): Promise<ApiResponse> 
       method: request.method,
       url: finalUrl,
       headers,
-      data: request.method !== 'GET' ? request.body : undefined,
+      data: request.method !== 'GET' ? parsedBody : undefined,
       validateStatus: () => true, // resolve all statuses to show in UI
     });
 

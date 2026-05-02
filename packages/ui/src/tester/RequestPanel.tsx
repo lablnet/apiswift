@@ -1,4 +1,4 @@
-import { useRequestStore } from '@apiswift/store';
+import { useRequestStore, useEnvironmentStore } from '@apiswift/store';
 import { executeRequest, saveRequestToHistory, getHistory } from '@apiswift/lib';
 import { useHistoryStore } from '@apiswift/store';
 import { useState } from 'react';
@@ -6,7 +6,10 @@ import { useState } from 'react';
 export function RequestPanel() {
   const { activeRequest, setActiveRequest, setActiveResponse } = useRequestStore();
   const { setHistory } = useHistoryStore();
+  const { environments, activeEnvironmentId, setActiveEnvironment } = useEnvironmentStore();
   const [loading, setLoading] = useState(false);
+
+  const activeEnv = environments.find(e => e.id === activeEnvironmentId) || null;
 
   const handleSend = async () => {
     setLoading(true);
@@ -16,7 +19,7 @@ export function RequestPanel() {
     const reqToSave = { ...activeRequest, timestamp: Date.now(), id: crypto.randomUUID() };
     
     try {
-      const response = await executeRequest(activeRequest);
+      const response = await executeRequest(activeRequest, activeEnv);
       setActiveResponse(response);
       
       // Save to db
@@ -34,6 +37,16 @@ export function RequestPanel() {
 
   return (
     <div className="p-4 border-b border-border bg-surface/50">
+      <div className="flex justify-end mb-2">
+        <select 
+          value={activeEnvironmentId || ''} 
+          onChange={e => setActiveEnvironment(e.target.value)}
+          className="bg-surface border border-border text-xs px-2 py-1 rounded"
+        >
+          <option value="">No Environment</option>
+          {environments.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+        </select>
+      </div>
       <div className="flex gap-2">
         <select 
           value={activeRequest.method} 
