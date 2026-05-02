@@ -9,6 +9,7 @@ import {
   Plus,
   FolderOpen
 } from 'lucide-react';
+import { Button } from '../components/Button';
 
 export function Sidebar() {
   const {
@@ -29,7 +30,7 @@ export function Sidebar() {
       <div className="p-6 border-b border-border bg-background/50 backdrop-blur-md">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-400 p-0.5 shadow-lg shadow-primary-500/20">
-            <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center overflow-hidden">
+            <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center overflow-hidden border border-white/10">
               <img src="/logo.png" alt="APISwift" className="w-7 h-7 object-contain" />
             </div>
           </div>
@@ -40,14 +41,18 @@ export function Sidebar() {
         </div>
 
         <div className="flex gap-2">
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleExport}
-            className="flex-1 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest py-2 bg-surface border border-border rounded-lg hover:border-primary-500/50 transition-all text-textSecondary"
+            className="flex-1"
           >
             <Download className="w-3 h-3" />
             Export
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               const input = document.createElement('input');
               input.type = 'file';
@@ -58,11 +63,11 @@ export function Sidebar() {
               };
               input.click();
             }}
-            className="flex-1 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest py-2 bg-surface border border-border rounded-lg hover:border-primary-500/50 transition-all text-textSecondary"
+            className="flex-1"
           >
             <Upload className="w-3 h-3" />
             Import
-          </button>
+          </Button>
         </div>
       </div>
 
