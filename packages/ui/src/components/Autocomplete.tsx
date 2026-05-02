@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { cn } from '../lib/utils';
 
 interface AutocompleteProps {
   value: string;
@@ -35,7 +36,14 @@ export function Autocomplete({ value, onChange, options, placeholder, className 
         }}
         onFocus={() => setShowOptions(true)}
         placeholder={placeholder}
-        className={className}
+        className={cn(
+          "w-full bg-surface border border-border rounded-md px-3 py-2 text-sm text-text transition-all outline-none",
+          "placeholder:text-textMuted/50",
+          "focus:border-primary-500/50 focus:ring-1 focus:ring-primary-500/20",
+          "hover:border-borderSecondary",
+          "disabled:opacity-50 disabled:cursor-not-allowed",
+          className
+        )}
       />
       {showOptions && filteredOptions.length > 0 && (
         <ul className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">

@@ -34,11 +34,14 @@ export default function ApiTester() {
     <div className="flex h-[calc(100vh-4rem)] bg-background relative overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden h-full">
+        {/* Top bar: Method + URL */}
         <RequestPanel />
-        <RequestParams />
         
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div className="flex flex-1 border-b border-border min-h-0">
+        {/* Scrollable area for Params, Headers, Body */}
+        <div className="flex-1 overflow-y-auto flex flex-col min-h-0">
+          <RequestParams />
+          
+          <div className="flex flex-1 min-h-[400px] border-b border-border">
             <div className="flex-1 border-r border-border overflow-hidden flex flex-col">
               <RequestHeaders />
             </div>
@@ -47,7 +50,8 @@ export default function ApiTester() {
             </div>
           </div>
           
-          <div className="h-[35%] bg-surface/10 overflow-hidden flex flex-col">
+          {/* Response area - can be larger since it's the end of scroll or fixed */}
+          <div className="min-h-[40vh] bg-surface/5 flex flex-col">
             <ResponsePanel />
           </div>
         </div>

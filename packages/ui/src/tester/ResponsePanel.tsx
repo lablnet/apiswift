@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useRequestStore } from '@apiswift/store';
 import { ResponseAssertions } from './ResponseAssertions';
+import { cn } from '../lib/utils';
+import { FileJson, ListFilter, ShieldCheck } from 'lucide-react';
 
 export function ResponsePanel() {
   const { activeResponse, activeRequest } = useRequestStore();
@@ -28,14 +30,15 @@ export function ResponsePanel() {
 
   if (!activeResponse) {
     return (
-      <div className="flex-1 border-t border-border flex flex-col bg-background min-h-[250px]">
-        <div className="flex border-b border-border">
-          <span className="py-2 px-4 text-xs font-bold border-b-2 border-transparent text-textMuted uppercase tracking-wider">
-            Response
-          </span>
+      <div className="flex-1 flex flex-col bg-background h-full">
+        <div className="flex items-center px-4 h-11 border-b border-border bg-surface/30">
+          <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider">Response</span>
         </div>
-        <div className="flex-1 flex items-center justify-center text-textMuted text-sm">
-          Send a request to get a response
+        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center opacity-50">
+          <div className="w-16 h-16 rounded-full bg-surface/50 border border-border flex items-center justify-center mb-4">
+            <FileJson className="w-8 h-8 text-textMuted/20" />
+          </div>
+          <p className="text-xs font-medium text-textMuted uppercase tracking-[0.2em]">Ready to receive response</p>
         </div>
       </div>
     );
@@ -45,43 +48,61 @@ export function ResponsePanel() {
   const isError = activeResponse.status >= 400;
 
   return (
-    <div className="flex-1 border-t border-border flex flex-col bg-background min-h-[250px] relative">
-      <div className="flex border-b border-border items-center justify-between">
-        <div className="flex">
+    <div className="flex-1 flex flex-col bg-background h-full overflow-hidden">
+      <div className="flex items-center px-4 h-11 border-b border-border bg-surface/30 justify-between">
+        <div className="flex h-full">
           <button 
             onClick={() => setTab('BODY')}
-            className={`py-2 px-4 text-xs font-bold transition-colors uppercase tracking-wider ${tab === 'BODY' ? 'border-b-2 border-primary-500 text-primary-500' : 'border-b-2 border-transparent text-textMuted hover:text-text'}`}
+            className={cn(
+              "flex items-center gap-2 px-4 h-full text-[11px] font-bold transition-all uppercase tracking-wider border-b-2",
+              tab === 'BODY' ? "border-primary-500 text-primary-500 bg-primary-500/5" : "border-transparent text-textMuted hover:text-text hover:bg-surface"
+            )}
           >
+            <FileJson className="w-3.5 h-3.5" />
             Body
           </button>
           <button 
             onClick={() => setTab('HEADERS')}
-            className={`py-2 px-4 text-xs font-bold transition-colors uppercase tracking-wider ${tab === 'HEADERS' ? 'border-b-2 border-primary-500 text-primary-500' : 'border-b-2 border-transparent text-textMuted hover:text-text'}`}
+            className={cn(
+              "flex items-center gap-2 px-4 h-full text-[11px] font-bold transition-all uppercase tracking-wider border-b-2",
+              tab === 'HEADERS' ? "border-primary-500 text-primary-500 bg-primary-500/5" : "border-transparent text-textMuted hover:text-text hover:bg-surface"
+            )}
           >
+            <ListFilter className="w-3.5 h-3.5" />
             Headers
           </button>
           <button 
             onClick={() => setTab('ASSERTIONS')}
-            className={`py-2 px-4 text-xs font-bold transition-colors uppercase tracking-wider flex items-center gap-1 ${tab === 'ASSERTIONS' ? 'border-b-2 border-primary-500 text-primary-500' : 'border-b-2 border-transparent text-textMuted hover:text-text'}`}
+            className={cn(
+              "flex items-center gap-2 px-4 h-full text-[11px] font-bold transition-all uppercase tracking-wider border-b-2",
+              tab === 'ASSERTIONS' ? "border-primary-500 text-primary-500 bg-primary-500/5" : "border-transparent text-textMuted hover:text-text hover:bg-surface"
+            )}
           >
+            <ShieldCheck className="w-3.5 h-3.5" />
             Tests
             {assertions.length > 0 && (
-              <span className={`w-2 h-2 rounded-full ${testsPassed ? 'bg-green-500' : 'bg-red-500'}`} />
+              <span className={cn("w-2 h-2 rounded-full", testsPassed ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]" : "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]")} />
             )}
           </button>
         </div>
 
-        <div className="flex items-center gap-4 px-4 text-sm font-medium">
-          <span className={`${isSuccess ? 'text-green-500' : isError ? 'text-red-500' : 'text-yellow-500'}`}>
+        <div className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-wider">
+          <div className={cn(
+            "flex items-center gap-2 px-3 py-1 rounded-full border",
+            isSuccess ? "text-green-500 bg-green-500/10 border-green-500/20" : isError ? "text-red-500 bg-red-500/10 border-red-500/20" : "text-yellow-500 bg-yellow-500/10 border-yellow-500/20"
+          )}>
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
             {activeResponse.status} {activeResponse.statusText}
-          </span>
-          <span className="text-primary-500">{activeResponse.timeMs} ms</span>
+          </div>
+          <div className="px-3 py-1 rounded-full bg-primary-500/10 text-primary-500 border border-primary-500/20">
+            {activeResponse.timeMs} ms
+          </div>
         </div>
       </div>
       
-      <div className="flex-1 overflow-auto bg-surface/30">
+      <div className="flex-1 overflow-auto bg-surface/10 p-4">
         {tab === 'BODY' && (
-          <pre className="p-4 text-xs font-mono text-text whitespace-pre-wrap">
+          <pre className="text-[13px] font-mono text-text whitespace-pre bg-surface p-6 rounded-xl border border-border shadow-inner leading-relaxed">
             {typeof activeResponse.data === 'object' 
               ? JSON.stringify(activeResponse.data, null, 2) 
               : activeResponse.data}
@@ -89,17 +110,20 @@ export function ResponsePanel() {
         )}
 
         {tab === 'HEADERS' && (
-          <div className="p-4 space-y-2">
+          <div className="space-y-2 max-w-4xl mx-auto">
             {Object.entries(activeResponse.headers).map(([k, v]) => (
-              <div key={k} className="text-sm">
-                <span className="font-semibold text-textMuted">{k}:</span> <span className="text-text break-all font-mono">{v}</span>
+              <div key={k} className="flex items-start gap-4 p-3 rounded-lg border border-border bg-surface hover:border-borderSecondary transition-colors group">
+                <span className="text-[11px] font-bold text-textMuted uppercase tracking-widest w-40 flex-shrink-0 pt-0.5">{k}</span>
+                <span className="text-sm text-textSecondary break-all font-mono group-hover:text-text transition-colors">{v}</span>
               </div>
             ))}
           </div>
         )}
 
         {tab === 'ASSERTIONS' && (
-          <ResponseAssertions />
+          <div className="max-w-4xl mx-auto">
+            <ResponseAssertions />
+          </div>
         )}
       </div>
     </div>
