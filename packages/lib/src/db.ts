@@ -30,33 +30,48 @@ const base64ToUint8 = (base64: string): Uint8Array => {
 export const initDb = async (): Promise<void> => {
   if (db) return;
 
-  SQL = await initSqlJs({
-    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
-  });
+  try {
+    SQL = await initSqlJs({
+      // Use unpkg as it's more reliable for this specific file
+      locateFile: file => `https://unpkg.com/sql.js@1.10.2/dist/${file}`
+    });
 
-  // Use v3 key for fresh schema
-  const savedData = localStorage.getItem('apiswift_db_v3');
-  if (savedData) {
-    try {
-      // Try to parse as Base64 first (new format)
-      const uInt8Array = base64ToUint8(savedData);
-      db = new SQL.Database(uInt8Array);
-    } catch (e) {
-      // Fallback for old comma-separated format
+    const savedData = localStorage.getItem('apiswift_db_v3');
+    if (savedData) {
       try {
-        const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
+        const uInt8Array = base64ToUint8(savedData);
         db = new SQL.Database(uInt8Array);
-        // Migrated to Base64 on next save
-      } catch (e2) {
-        console.error('Failed to load DB, creating fresh one');
-        db = new SQL.Database();
-        createTables();
+        // Ensure schema is up to date (Phase 4: Headers Raw mode)
+        updateSchema();
+      } catch (e) {
+        try {
+          const uInt8Array = new Uint8Array(savedData.split(',').map(Number));
+          db = new SQL.Database(uInt8Array);
+          updateSchema();
+        } catch (e2) {
+          console.error('Failed to load DB, creating fresh one');
+          db = new SQL.Database();
+          createTables();
+        }
       }
+    } else {
+      db = new SQL.Database();
+      createTables();
     }
-  } else {
-    db = new SQL.Database();
-    createTables();
+  } catch (err) {
+    console.error('CRITICAL: WASM Initialization failed', err);
+    throw err;
   }
+};
+
+const updateSchema = () => {
+  if (!db) return;
+  // Add columns if they don't exist
+  try { db.run('ALTER TABLE history ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
+  try { db.run('ALTER TABLE history ADD COLUMN rawHeaders TEXT'); } catch(e) {}
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN rawHeaders TEXT'); } catch(e) {}
+  saveDb();
 };
 
 const createTables = () => {
@@ -67,6 +82,8 @@ const createTables = () => {
       method TEXT,
       url TEXT,
       headers TEXT,
+      headerType TEXT DEFAULT "form",
+      rawHeaders TEXT,
       params TEXT,
       body TEXT,
       bodyType TEXT,
@@ -91,6 +108,8 @@ const createTables = () => {
       method TEXT,
       url TEXT,
       headers TEXT,
+      headerType TEXT DEFAULT "form",
+      rawHeaders TEXT,
       params TEXT,
       body TEXT,
       bodyType TEXT,
@@ -122,8 +141,8 @@ export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
   const formBodyStr = JSON.stringify(req.formBody || []);
 
   db!.run(
-    'INSERT OR REPLACE INTO history (id, method, url, headers, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.id, req.method, req.url, headersStr, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, timestamp]
+    'INSERT OR REPLACE INTO history (id, method, url, headers, headerType, rawHeaders, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [req.id, req.method, req.url, headersStr, req.headerType, req.rawHeaders || null, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, timestamp]
   );
   saveDb();
 };
@@ -139,15 +158,17 @@ export const getHistory = async (): Promise<ApiRequest[]> => {
     method: row[1],
     url: row[2],
     headers: JSON.parse(row[3] || '[]'),
-    params: JSON.parse(row[4] || '[]'),
-    body: row[5],
-    bodyType: row[6] || 'json',
-    formBody: JSON.parse(row[7] || '[]'),
-    authType: row[8],
-    bearerToken: row[9],
-    basicUser: row[10],
-    basicPass: row[11],
-    timestamp: row[12]
+    headerType: row[4] || 'form',
+    rawHeaders: row[5] || '',
+    params: JSON.parse(row[6] || '[]'),
+    body: row[7] || '',
+    bodyType: row[8] || 'json',
+    formBody: JSON.parse(row[9] || '[]'),
+    authType: row[10] || 'none',
+    bearerToken: row[11] || '',
+    basicUser: row[12] || '',
+    basicPass: row[13] || '',
+    timestamp: row[14]
   }));
 };
 
@@ -186,8 +207,8 @@ export const saveRequestToProject = async (req: SavedRequest): Promise<void> => 
   const formBodyStr = JSON.stringify(req.formBody || []);
 
   db!.run(
-    'INSERT OR REPLACE INTO saved_requests (id, project_id, name, method, url, headers, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.id, req.project_id, req.name, req.method, req.url, headersStr, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, Date.now()]
+    'INSERT OR REPLACE INTO saved_requests (id, project_id, name, method, url, headers, headerType, rawHeaders, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [req.id, req.project_id, req.name, req.method, req.url, headersStr, req.headerType, req.rawHeaders || null, paramsStr, req.body, req.bodyType, formBodyStr, req.authType, req.bearerToken, req.basicUser, req.basicPass, Date.now()]
   );
   saveDb();
 };
@@ -206,15 +227,17 @@ export const getProjectRequests = async (project_id: string): Promise<SavedReque
       method: row[3] as any,
       url: row[4] as string,
       headers: JSON.parse((row[5] as string) || '[]'),
-      params: JSON.parse((row[6] as string) || '[]'),
-      body: row[7] as string,
-      bodyType: (row[8] as any) || 'json',
-      formBody: JSON.parse((row[9] as string) || '[]'),
-      authType: row[10] as any,
-      bearerToken: row[11] as string,
-      basicUser: row[12] as string,
-      basicPass: row[13] as string,
-      timestamp: row[14] as number
+      headerType: (row[6] as any) || 'form',
+      rawHeaders: row[7] as string,
+      params: JSON.parse((row[8] as string) || '[]'),
+      body: row[9] as string,
+      bodyType: (row[10] as any) || 'json',
+      formBody: JSON.parse((row[11] as string) || '[]'),
+      authType: row[12] as any,
+      bearerToken: row[13] as string,
+      basicUser: row[14] as string,
+      basicPass: row[15] as string,
+      timestamp: row[16] as number
     });
   }
   stmt.free();
