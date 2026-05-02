@@ -31,6 +31,8 @@ export interface ApiRequest {
   method: string;
   url: string;
   headers: ApiHeader[];
+  headerType: 'form' | 'raw';
+  rawHeaders?: string;
   params: ApiParam[];
   body: string;
   bodyType: 'json' | 'form' | 'text' | 'graphql' | 'none';
@@ -81,6 +83,7 @@ const createEmptyRequest = (): ApiRequest => ({
   headers: [
     { id: crypto.randomUUID(), key: 'Accept', value: '*/*', enabled: true }
   ],
+  headerType: 'form',
   params: [],
   body: '',
   bodyType: 'json',
