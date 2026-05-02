@@ -13,7 +13,7 @@ export function RequestParams() {
           <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider">Query Params</span>
           <HelpCircle className="w-3.5 h-3.5 text-textMuted/40 cursor-help" />
         </div>
-        <button
+        <button 
           onClick={addParam}
           className="flex items-center gap-1.5 text-[10px] font-bold text-primary-500 hover:text-primary-400 transition-all uppercase tracking-widest bg-primary-500/5 hover:bg-primary-500/10 px-2 py-1 rounded border border-primary-500/10"
         >

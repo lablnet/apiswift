@@ -4,12 +4,12 @@ import { Input } from '../components/Input';
 import { Textarea } from '../components/Textarea';
 
 export function RequestBody() {
-  const {
-    activeRequest,
-    setActiveRequest,
-    addFormParam,
-    updateFormParam,
-    removeFormParam
+  const { 
+    activeRequest, 
+    setActiveRequest, 
+    addFormParam, 
+    updateFormParam, 
+    removeFormParam 
   } = useRequestStore();
 
   const methodsWithBody = ['POST', 'PUT', 'PATCH'];
@@ -57,7 +57,7 @@ export function RequestBody() {
           <div className="flex flex-col h-full gap-4">
             <div className="flex-1 flex flex-col">
               <label className="text-[10px] font-bold text-textMuted mb-1.5 ml-1 uppercase tracking-widest">Query</label>
-              <Textarea
+              <Textarea 
                 value={activeRequest.body}
                 onChange={(e) => setActiveRequest({ body: e.target.value })}
                 placeholder="query { ... }"
@@ -67,7 +67,7 @@ export function RequestBody() {
             </div>
             <div className="h-1/3 flex flex-col">
               <label className="text-[10px] font-bold text-textMuted mb-1.5 ml-1 uppercase tracking-widest">Variables (JSON)</label>
-              <Textarea
+              <Textarea 
                 placeholder='{"id": 1}'
                 spellCheck="false"
                 className="flex-1"
@@ -77,7 +77,7 @@ export function RequestBody() {
         ) : activeRequest.bodyType === 'form' ? (
           <div className="space-y-4 h-full flex flex-col">
             <div className="flex items-center gap-3">
-              <button
+              <button 
                 onClick={addFormParam}
                 className="flex items-center gap-1.5 text-[10px] font-bold bg-primary-500/10 text-primary-500 px-3 py-1.5 rounded-md hover:bg-primary-500/20 transition-all border border-primary-500/20 uppercase tracking-widest"
               >
@@ -128,7 +128,7 @@ export function RequestBody() {
           </div>
         ) : (
           <div className="h-full flex flex-col">
-            <Textarea
+            <Textarea 
               value={activeRequest.body}
               onChange={(e) => setActiveRequest({ body: e.target.value })}
               className="flex-1 resize-none"

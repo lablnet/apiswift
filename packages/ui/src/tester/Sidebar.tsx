@@ -1,10 +1,10 @@
 import { useProjectManager, useImportExport } from '@apiswift/hooks';
-import { 
-  Trash2, 
-  History, 
-  Settings, 
-  Download, 
-  Upload, 
+import {
+  Trash2,
+  History,
+  Settings,
+  Download,
+  Upload,
   ChevronRight,
   Plus,
   FolderOpen
@@ -30,7 +30,7 @@ export function Sidebar() {
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-400 p-0.5 shadow-lg shadow-primary-500/20">
             <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center overflow-hidden">
-               <img src="/logo-v2.png" alt="APISwift" className="w-7 h-7 object-contain" />
+              <img src="/logo.png" alt="APISwift" className="w-7 h-7 object-contain" />
             </div>
           </div>
           <div>
@@ -40,14 +40,14 @@ export function Sidebar() {
         </div>
 
         <div className="flex gap-2">
-          <button 
+          <button
             onClick={handleExport}
             className="flex-1 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest py-2 bg-surface border border-border rounded-lg hover:border-primary-500/50 transition-all text-textSecondary"
           >
             <Download className="w-3 h-3" />
             Export
           </button>
-          <button 
+          <button
             onClick={() => {
               const input = document.createElement('input');
               input.type = 'file';
@@ -74,30 +74,29 @@ export function Sidebar() {
               <FolderOpen className="w-3.5 h-3.5 text-primary-500" />
               <span className="text-[10px] font-bold text-textMuted uppercase tracking-widest">Projects</span>
             </div>
-            <button 
+            <button
               onClick={handleCreateProject}
               className="p-1 hover:bg-primary-500/10 rounded-full text-primary-500 transition-all"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          
+
           <div className="space-y-1">
             {projects.map((p) => (
               <div key={p.id} className="group">
-                <div 
+                <div
                   onClick={() => setActiveProject(p.id)}
-                  className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${
-                    activeProjectId === p.id 
-                      ? 'bg-primary-500/10 text-primary-500' 
+                  className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all ${activeProjectId === p.id
+                      ? 'bg-primary-500/10 text-primary-500'
                       : 'text-textSecondary hover:bg-surface'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2 overflow-hidden">
                     <ChevronRight className={`w-3 h-3 transition-transform ${activeProjectId === p.id ? 'rotate-90' : ''}`} />
                     <span className="text-xs font-medium truncate">{p.name}</span>
                   </div>
-                  <button 
+                  <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteProject(p.id); }}
                     className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 hover:text-red-500 rounded transition-all"
                   >
@@ -108,16 +107,15 @@ export function Sidebar() {
                 {activeProjectId === p.id && (
                   <div className="ml-6 mt-1 space-y-1 border-l border-border pl-2 mb-2 animate-in slide-in-from-left-2 duration-200">
                     {activeProjectRequests.map((req) => (
-                      <div 
+                      <div
                         key={req.id}
                         onClick={() => handleLoadRequest(req)}
                         className="p-2 text-[11px] text-textMuted hover:text-text hover:bg-surface rounded-md cursor-pointer truncate flex items-center gap-2"
                       >
-                        <span className={`text-[8px] font-bold px-1 rounded min-w-[32px] text-center ${
-                          req.method === 'GET' ? 'bg-green-500/10 text-green-500' :
-                          req.method === 'POST' ? 'bg-blue-500/10 text-blue-500' :
-                          'bg-yellow-500/10 text-yellow-500'
-                        }`}>{req.method}</span>
+                        <span className={`text-[8px] font-bold px-1 rounded min-w-[32px] text-center ${req.method === 'GET' ? 'bg-green-500/10 text-green-500' :
+                            req.method === 'POST' ? 'bg-blue-500/10 text-blue-500' :
+                              'bg-yellow-500/10 text-yellow-500'
+                          }`}>{req.method}</span>
                         <span className="truncate">{req.name}</span>
                       </div>
                     ))}
@@ -144,24 +142,23 @@ export function Sidebar() {
               <span className="text-[10px] font-bold text-textMuted uppercase tracking-widest">History</span>
             </div>
           </div>
-          
+
           <div className="space-y-1 px-2">
             {history.map((h: any) => (
-              <div 
+              <div
                 key={h.id}
                 onClick={() => handleLoadRequest(h)}
                 className="flex flex-col p-2 rounded-lg cursor-pointer hover:bg-surface text-textSecondary border border-transparent hover:border-border transition-all"
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span className={`text-[9px] font-bold px-1 rounded ${
-                    h.method === 'GET' ? 'bg-green-500/10 text-green-500' :
-                    h.method === 'POST' ? 'bg-blue-500/10 text-blue-500' :
-                    'bg-yellow-500/10 text-yellow-500'
-                  }`}>{h.method}</span>
+                  <span className={`text-[9px] font-bold px-1 rounded ${h.method === 'GET' ? 'bg-green-500/10 text-green-500' :
+                      h.method === 'POST' ? 'bg-blue-500/10 text-blue-500' :
+                        'bg-yellow-500/10 text-yellow-500'
+                    }`}>{h.method}</span>
                   <span className="text-[11px] font-medium truncate">{h.url || 'No URL'}</span>
                 </div>
                 <div className="flex justify-between items-center opacity-50">
-                   <span className="text-[9px] text-textMuted">{new Date(h.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-[9px] text-textMuted">{new Date(h.timestamp).toLocaleTimeString()}</span>
                 </div>
               </div>
             ))}
