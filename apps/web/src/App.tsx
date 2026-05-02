@@ -1,4 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useThemeStore } from '@apiswift/store';
+import { Sun, Moon } from 'lucide-react';
 import ApiTester from './pages/ApiTester';
 import Landing from './pages/Landing';
 import About from './pages/About';
@@ -6,6 +9,7 @@ import FAQ from './pages/FAQ';
 
 function Navigation() {
   const location = useLocation();
+  const { isDark, toggleTheme } = useThemeStore();
   const navItems = [
     { name: 'Home', path: '/' },
     { name: 'API Tester', path: '/tester' },
@@ -18,22 +22,29 @@ function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center">
-            <Link to="/" className="text-xl font-bold text-primary-400">APISwift</Link>
+            <Link to="/" className="text-xl font-bold text-primary-500">APISwift</Link>
           </div>
-          <div className="flex space-x-4">
+          <div className="flex items-center space-x-4">
             {navItems.map((item) => (
               <Link
                 key={item.name}
                 to={item.path}
                 className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                   location.pathname === item.path
-                    ? 'bg-primary-500/10 text-primary-400'
+                    ? 'bg-primary-500/10 text-primary-500'
                     : 'text-textMuted hover:bg-surface hover:text-text'
                 }`}
               >
                 {item.name}
               </Link>
             ))}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-md text-textMuted hover:bg-surface hover:text-text transition-colors"
+              aria-label="Toggle theme"
+            >
+              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
           </div>
         </div>
       </div>
@@ -42,9 +53,19 @@ function Navigation() {
 }
 
 function App() {
+  const { isDark } = useThemeStore();
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
+
   return (
     <Router>
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-background text-text transition-colors duration-200">
         <Navigation />
         <main className="flex-1">
           <Routes>
