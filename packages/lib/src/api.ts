@@ -3,7 +3,11 @@ import type { AxiosResponse, AxiosError } from 'axios';
 import type { ApiRequest, ApiResponse, Environment } from '@apiswift/store';
 import { replaceVariables } from '@apiswift/store';
 
-export const executeRequest = async (request: ApiRequest, env: Environment | null = null): Promise<ApiResponse> => {
+export const executeRequest = async (
+  request: ApiRequest, 
+  env: Environment | null = null,
+  timeout: number = 30000
+): Promise<ApiResponse> => {
   const startTime = performance.now();
   
   // Replace variables in core fields
@@ -60,6 +64,7 @@ export const executeRequest = async (request: ApiRequest, env: Environment | nul
       url: finalUrl,
       headers,
       data: request.method !== 'GET' ? parsedBody : undefined,
+      timeout,
       validateStatus: () => true, // resolve all statuses to show in UI
     });
 

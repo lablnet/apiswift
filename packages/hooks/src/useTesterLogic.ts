@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useRequestStore, useEnvironmentStore, useHistoryStore } from '@apiswift/store';
+import { useRequestStore, useEnvironmentStore, useHistoryStore, useSettingsStore } from '@apiswift/store';
 import { executeRequest, saveRequestToHistory, getHistory } from '@apiswift/lib';
 
 export function useTesterLogic() {
@@ -26,7 +26,8 @@ export function useTesterLogic() {
       setHistory(newHistory);
 
       // Execute
-      const response = await executeRequest(activeRequest, activeEnv);
+      const { timeout } = useSettingsStore.getState();
+      const response = await executeRequest(activeRequest, activeEnv, timeout);
       setActiveResponse(response);
     } catch (error) {
       console.error('Request failed:', error);

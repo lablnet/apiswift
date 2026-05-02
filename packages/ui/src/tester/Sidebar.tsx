@@ -32,12 +32,12 @@ export function Sidebar() {
       <div className="p-6 border-b border-border bg-background/50 backdrop-blur-md">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-400 p-0.5 shadow-lg shadow-primary-500/20">
-            <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center overflow-hidden border border-white/10">
+            <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center overflow-hidden border border-border/50">
               <img src="/logo.png" alt="APISwift" className="w-7 h-7 object-contain" />
             </div>
           </div>
           <div>
-            <h1 className="text-sm font-bold text-white">APISwift</h1>
+            <h1 className="text-sm font-bold text-text">APISwift</h1>
             <p className="text-[9px] font-bold text-textMuted uppercase tracking-widest">Ultimate API Client</p>
           </div>
         </div>
