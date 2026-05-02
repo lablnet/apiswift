@@ -8,7 +8,8 @@ import {
   Upload,
   ChevronRight,
   Plus,
-  FolderOpen
+  FolderOpen,
+  BookOpen
 } from 'lucide-react';
 import { Button } from '../components/Button';
 
@@ -24,7 +25,7 @@ export function Sidebar() {
     handleLoadRequest,
   } = useProjectManager();
 
-  const { handleExport, handleImport } = useImportExport();
+  const { handleExport, handleImport, handleExportOpenApi } = useImportExport();
   const navigate = useNavigate();
 
   return (
@@ -103,12 +104,23 @@ export function Sidebar() {
                     <ChevronRight className={`w-3 h-3 transition-transform ${activeProjectId === p.id ? 'rotate-90' : ''}`} />
                     <span className="text-xs font-medium truncate">{p.name}</span>
                   </div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDeleteProject(p.id); }}
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 hover:text-red-500 rounded transition-all"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    {activeProjectId === p.id && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleExportOpenApi(p, activeProjectRequests); }}
+                        className="p-1 hover:bg-primary-500/10 text-primary-500 rounded transition-all"
+                        title="Export as OpenAPI (Swagger)"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleDeleteProject(p.id); }}
+                      className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/10 hover:text-red-500 rounded transition-all"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {activeProjectId === p.id && (

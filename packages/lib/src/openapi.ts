@@ -1,4 +1,4 @@
-import { SavedRequest, Project } from './db';
+import type { SavedRequest, Project } from './db';
 
 export function convertToOpenApi(project: Project, requests: SavedRequest[]) {
   const openapi: any = {
