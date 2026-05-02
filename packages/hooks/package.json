@@ -1,11 +1,13 @@
 {
-  "name": "@apiswift/store",
+  "name": "@apiswift/hooks",
   "version": "0.0.0",
   "private": true,
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
-    "zustand": "^4.5.2"
+    "@apiswift/store": "workspace:*",
+    "@apiswift/lib": "workspace:*",
+    "react": "^18.0.0"
   },
   "devDependencies": {
     "typescript": "^5.2.2"
