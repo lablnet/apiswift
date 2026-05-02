@@ -69,7 +69,7 @@ function App() {
   }, [isDark]);
 
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <div className="min-h-screen flex flex-col bg-background text-text transition-colors duration-200">
         <Navigation />
         <main className="flex-1">

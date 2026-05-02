@@ -1,9 +1,11 @@
 import initSqlJs from 'sql.js';
+// @ts-ignore
+import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import type { Database, SqlJsStatic } from 'sql.js';
-import type { ApiRequest } from '@apiswift/store';
 
 let db: Database | null = null;
 let SQL: SqlJsStatic | null = null;
+let isInitializing = false;
 
 // Helper to convert Uint8Array to Base64
 const uint8ToBase64 = (arr: Uint8Array): string => {
@@ -26,15 +28,39 @@ const base64ToUint8 = (base64: string): Uint8Array => {
   return arr;
 };
 
+const saveDb = () => {
+  if (!db) return;
+  const data = db.export();
+  const base64 = uint8ToBase64(data);
+  localStorage.setItem('apiswift_db_v3', base64);
+};
+
 // Initialize the database
 export const initDb = async (): Promise<void> => {
   if (db) return;
+  if (isInitializing) {
+    while (isInitializing) {
+      await new Promise(r => setTimeout(r, 100));
+      if (db) return;
+    }
+    return;
+  }
+
+  isInitializing = true;
 
   try {
-    SQL = await initSqlJs({
-      // Use unpkg as it's more reliable for this specific file
-      locateFile: file => `https://unpkg.com/sql.js@1.10.2/dist/${file}`
-    });
+    // Vite-native asset loading approach
+    // We import the wasm as a URL to ensure Vite serves it with the right MIME type
+    const config = {
+      locateFile: () => sqlWasmUrl
+    };
+
+    // Some versions of sql.js need to be accessed via .default when imported in ESM
+    const initFunc = typeof initSqlJs === 'function' ? initSqlJs : (initSqlJs as any).default;
+
+    SQL = await initFunc(config);
+
+    if (!SQL) throw new Error('SQL.js failed to initialize');
 
     const savedData = localStorage.getItem('apiswift_db_v3');
     if (savedData) {
@@ -59,18 +85,20 @@ export const initDb = async (): Promise<void> => {
       createTables();
     }
   } catch (err) {
-    console.error('CRITICAL: WASM Initialization failed', err);
+    console.error('APISwift: WASM Initialization failed', err);
     throw err;
+  } finally {
+    isInitializing = false;
   }
 };
 
 const updateSchema = () => {
   if (!db) return;
   // Add columns if they don't exist
-  try { db.run('ALTER TABLE history ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
-  try { db.run('ALTER TABLE history ADD COLUMN rawHeaders TEXT'); } catch(e) {}
-  try { db.run('ALTER TABLE saved_requests ADD COLUMN headerType TEXT DEFAULT "form"'); } catch(e) {}
-  try { db.run('ALTER TABLE saved_requests ADD COLUMN rawHeaders TEXT'); } catch(e) {}
+  try { db.run('ALTER TABLE history ADD COLUMN headerType TEXT DEFAULT "form"'); } catch (e) { }
+  try { db.run('ALTER TABLE history ADD COLUMN rawHeaders TEXT'); } catch (e) { }
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN headerType TEXT DEFAULT "form"'); } catch (e) { }
+  try { db.run('ALTER TABLE saved_requests ADD COLUMN rawHeaders TEXT'); } catch (e) { }
   saveDb();
 };
 
@@ -125,20 +153,13 @@ const createTables = () => {
   saveDb();
 };
 
-const saveDb = () => {
-  if (!db) return;
-  const data = db.export();
-  const base64 = uint8ToBase64(data);
-  localStorage.setItem('apiswift_db_v3', base64);
-};
-
-export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
+export const saveRequestToHistory = async (req: any): Promise<void> => {
   if (!db) await initDb();
 
-  const timestamp = Date.now();
   const headersStr = JSON.stringify(req.headers || []);
   const paramsStr = JSON.stringify(req.params || []);
   const formBodyStr = JSON.stringify(req.formBody || []);
+  const timestamp = Date.now();
 
   db!.run(
     'INSERT OR REPLACE INTO history (id, method, url, headers, headerType, rawHeaders, params, body, bodyType, formBody, authType, bearerToken, basicUser, basicPass, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -147,7 +168,7 @@ export const saveRequestToHistory = async (req: ApiRequest): Promise<void> => {
   saveDb();
 };
 
-export const getHistory = async (): Promise<ApiRequest[]> => {
+export const getHistory = async (): Promise<any[]> => {
   if (!db) await initDb();
 
   const res = db!.exec('SELECT * FROM history ORDER BY timestamp DESC LIMIT 50');
@@ -178,14 +199,36 @@ export interface Project {
   created_at: number;
 }
 
-export interface SavedRequest extends ApiRequest {
+export interface SavedRequest {
+  id: string;
   project_id: string;
   name: string;
+  method: string;
+  url: string;
+  headers: any[];
+  headerType: string;
+  rawHeaders: string;
+  params: any[];
+  body: string;
+  bodyType: string;
+  formBody: any[];
+  authType: string;
+  bearerToken: string;
+  basicUser: string;
+  basicPass: string;
+  timestamp: number;
 }
 
 export const createProject = async (id: string, name: string): Promise<void> => {
   if (!db) await initDb();
   db!.run('INSERT INTO projects (id, name, created_at) VALUES (?, ?, ?)', [id, name, Date.now()]);
+  saveDb();
+};
+
+export const deleteProject = async (id: string): Promise<void> => {
+  if (!db) await initDb();
+  db!.run('DELETE FROM projects WHERE id = ?', [id]);
+  db!.run('DELETE FROM saved_requests WHERE project_id = ?', [id]);
   saveDb();
 };
 
@@ -213,40 +256,28 @@ export const saveRequestToProject = async (req: SavedRequest): Promise<void> => 
   saveDb();
 };
 
-export const getProjectRequests = async (project_id: string): Promise<SavedRequest[]> => {
+export const getProjectRequests = async (projectId: string): Promise<SavedRequest[]> => {
   if (!db) await initDb();
-  const stmt = db!.prepare('SELECT * FROM saved_requests WHERE project_id = ? ORDER BY updated_at DESC');
-  stmt.bind([project_id]);
-  const results: SavedRequest[] = [];
-  while (stmt.step()) {
-    const row = stmt.get();
-    results.push({
-      id: row[0] as string,
-      project_id: row[1] as string,
-      name: row[2] as string,
-      method: row[3] as any,
-      url: row[4] as string,
-      headers: JSON.parse((row[5] as string) || '[]'),
-      headerType: (row[6] as any) || 'form',
-      rawHeaders: row[7] as string,
-      params: JSON.parse((row[8] as string) || '[]'),
-      body: row[9] as string,
-      bodyType: (row[10] as any) || 'json',
-      formBody: JSON.parse((row[11] as string) || '[]'),
-      authType: row[12] as any,
-      bearerToken: row[13] as string,
-      basicUser: row[14] as string,
-      basicPass: row[15] as string,
-      timestamp: row[16] as number
-    });
-  }
-  stmt.free();
-  return results;
-};
+  const res = db!.exec('SELECT * FROM saved_requests WHERE project_id = ? ORDER BY updated_at DESC', [projectId]);
+  if (res.length === 0) return [];
 
-export const deleteProject = async (id: string): Promise<void> => {
-  if (!db) await initDb();
-  db!.run('DELETE FROM projects WHERE id = ?', [id]);
-  db!.run('DELETE FROM saved_requests WHERE project_id = ?', [id]);
-  saveDb();
+  return res[0].values.map((row: any[]) => ({
+    id: row[0] as string,
+    project_id: row[1] as string,
+    name: row[2] as string,
+    method: row[3] as any,
+    url: row[4] as string,
+    headers: JSON.parse((row[5] as string) || '[]'),
+    headerType: (row[6] as any) || 'form',
+    rawHeaders: (row[7] as string) || '',
+    params: JSON.parse((row[8] as string) || '[]'),
+    body: row[9] as string,
+    bodyType: (row[10] as any) || 'json',
+    formBody: JSON.parse((row[11] as string) || '[]'),
+    authType: row[12] as any,
+    bearerToken: row[13] as string,
+    basicUser: row[14] as string,
+    basicPass: row[15] as string,
+    timestamp: row[16] as number
+  }));
 };
