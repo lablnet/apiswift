@@ -113,15 +113,21 @@ importers:
 
   packages/ui:
     dependencies:
+      '@apiswift/lib':
+        specifier: workspace:*
+        version: link:../lib
+      '@apiswift/store':
+        specifier: workspace:*
+        version: link:../store
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
       lucide-react:
         specifier: ^0.378.0
-        version: 0.378.0(react@18.3.1)
+        version: 0.378.0(react@19.2.5)
       react:
         specifier: ^18.2.0
-        version: 18.3.1
+        version: 19.2.5
       react-dom:
         specifier: ^18.2.0
         version: 18.3.1(react@18.3.1)
@@ -2273,10 +2279,6 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
-
-  lucide-react@0.378.0(react@18.3.1):
-    dependencies:
-      react: 18.3.1
 
   lucide-react@0.378.0(react@19.2.5):
     dependencies:

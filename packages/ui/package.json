@@ -5,6 +5,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
+    "@apiswift/lib": "workspace:*",
+    "@apiswift/store": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^0.378.0",
     "tailwind-merge": "^2.3.0"
@@ -14,8 +16,8 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "typescript": "^5.2.2",
     "@types/react": "^18.2.66",
-    "@types/react-dom": "^18.2.22"
+    "@types/react-dom": "^18.2.22",
+    "typescript": "^5.2.2"
   }
 }
