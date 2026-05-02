@@ -24,6 +24,7 @@ interface EnvironmentState {
   addVariable: (envId: string) => void;
   updateVariable: (envId: string, varId: string, updates: Partial<EnvironmentVariable>) => void;
   removeVariable: (envId: string, varId: string) => void;
+  setEnvironments: (envs: Environment[]) => void;
 }
 
 export const useEnvironmentStore = create<EnvironmentState>((set) => ({
@@ -68,7 +69,9 @@ export const useEnvironmentStore = create<EnvironmentState>((set) => ({
       ...e,
       variables: e.variables.filter(v => v.id !== varId)
     } : e)
-  }))
+  })),
+
+  setEnvironments: (environments) => set({ environments })
 }));
 
 // Utility to replace variables in a string
