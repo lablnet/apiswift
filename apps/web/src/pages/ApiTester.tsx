@@ -26,7 +26,7 @@ export default function ApiTester() {
 
   useEffect(() => {
     if (activeProjectId) {
-      getProjectRequests(Number(activeProjectId)).then(setActiveProjectRequests);
+      getProjectRequests(activeProjectId as string).then(setActiveProjectRequests);
     }
   }, [activeProjectId, setActiveProjectRequests]);
 
