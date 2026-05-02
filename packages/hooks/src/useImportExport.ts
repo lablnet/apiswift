@@ -76,5 +76,23 @@ export function useImportExport() {
     }
   };
 
-  return { handleExport, handleImport };
+  const handleExportOpenApi = async (project: any, requests: any[]) => {
+    try {
+      const { convertToOpenApi } = await import('@apiswift/lib');
+      const openapi = convertToOpenApi(project, requests);
+      
+      const blob = new Blob([JSON.stringify(openapi, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${project.name.toLowerCase().replace(/\s+/g, '-')}-openapi.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('OpenAPI Export failed:', error);
+      alert('Failed to export OpenAPI spec.');
+    }
+  };
+
+  return { handleExport, handleImport, handleExportOpenApi };
 }
