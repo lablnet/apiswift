@@ -11,6 +11,7 @@ APISwift is a high-performance, developer-first API testing platform designed fo
 - **Smart Headers**: Toggle between an intuitive **Form Mode** for key-value pairs and a **Raw Mode** for direct string editing.
 - **Dynamic Body Types**: Full support for JSON, Form-Data, and Raw text bodies with syntax highlighting.
 - **Integrated Auth**: Seamlessly handle **Bearer Token** and **Basic Auth** requirements.
+- **OpenAPI Documentation**: Export your projects as standard **OpenAPI 3.0 (Swagger)** specifications with one click.
 
 ### 🗄️ Persistence & Storage
 - **Local SQLite WASM Engine**: Your data stays *yours*. All projects, history, and requests are stored in a local, browser-based SQLite database for maximum performance and privacy.

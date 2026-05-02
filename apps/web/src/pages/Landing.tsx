@@ -13,7 +13,7 @@ export default function Landing() {
         </a>
       </div>
       
-      <div className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 text-left">
+      <div className="mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 text-left">
         <div className="glass-panel p-6 md:p-8">
           <h3 className="text-xl font-bold mb-4 text-primary-400">Local First</h3>
           <p className="text-textMuted text-sm md:text-base leading-relaxed">Powered by WebAssembly SQLite, your data stays in your browser. No accounts, no cloud sync, complete privacy.</p>
@@ -21,6 +21,10 @@ export default function Landing() {
         <div className="glass-panel p-6 md:p-8">
           <h3 className="text-xl font-bold mb-4 text-primary-400">Beautiful UI</h3>
           <p className="text-textMuted text-sm md:text-base leading-relaxed">A premium, dark-mode first design that feels great to use for hours.</p>
+        </div>
+        <div className="glass-panel p-6 md:p-8">
+          <h3 className="text-xl font-bold mb-4 text-primary-400">API Documentation</h3>
+          <p className="text-textMuted text-sm md:text-base leading-relaxed">Instantly export your projects as standard OpenAPI 3.0 (Swagger) specifications with a single click.</p>
         </div>
         <div className="glass-panel p-6 md:p-8">
           <h3 className="text-xl font-bold mb-4 text-primary-400">Powerful Testing</h3>
